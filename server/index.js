@@ -32,12 +32,12 @@ app.use('/exports', express.static(EXPORTS_DIR));
 app.use('/tts-cache', express.static(TTS_CACHE_DIR));
 
 const VOICES = [
-  { id: 'id-ID-ArdiNeural', label: 'Indonesia — Ardi (Male, Calm Narrator)', lang: 'id' },
-  { id: 'id-ID-GadisNeural', label: 'Indonesia — Gadis (Female, Clear)', lang: 'id' },
-  { id: 'en-US-ChristopherNeural', label: 'English — Christopher (ZackD Style Male)', lang: 'en' },
+  { id: 'en-US-ChristopherNeural', label: 'English — Christopher (Narrator Male)', lang: 'en' },
   { id: 'en-US-AndrewNeural', label: 'English — Andrew (Warm Narrator)', lang: 'en' },
   { id: 'en-US-GuyNeural', label: 'English — Guy (Documentary)', lang: 'en' },
   { id: 'en-US-AriaNeural', label: 'English — Aria (Female)', lang: 'en' },
+  { id: 'id-ID-ArdiNeural', label: 'Indonesian — Ardi (Calm Male)', lang: 'id' },
+  { id: 'id-ID-GadisNeural', label: 'Indonesian — Gadis (Clear Female)', lang: 'id' },
 ];
 
 // Active FFmpeg streaming export jobs
@@ -87,7 +87,7 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/prompt-spec', (req, res) => {
   const style = req.query.style === 'ps1-vhs' ? 'ps1-vhs' : 'blocky-isometric';
-  const language = req.query.language === 'en' ? 'en' : 'id';
+  const language = req.query.language === 'id' ? 'id' : 'en';
   const systemPrompt = buildDirectorSystemPrompt({ style, language });
   res.json({
     ok: true,
@@ -103,7 +103,7 @@ app.post('/api/generate', async (req, res) => {
     const {
       topic = '',
       style = 'blocky-isometric',
-      language = 'id',
+      language = 'en',
       provider = 'offline',
       model = '',
       apiKey = '',
@@ -111,12 +111,12 @@ app.post('/api/generate', async (req, res) => {
     } = req.body || {};
 
     if (!topic.trim()) {
-      return res.status(400).json({ error: 'Topik tidak boleh kosong.' });
+      return res.status(400).json({ error: 'Topic cannot be empty.' });
     }
 
     let storyboard;
     let usage = { inputTokens: 0, outputTokens: 0 };
-    let usedProvider = 'Offline Compound Synth (0 Token)';
+    let usedProvider = 'Offline Compound Synth (0 Tokens)';
 
     if (provider === 'offline') {
       storyboard = buildOfflineCuriosityStoryboard({ topic, style, language });
@@ -170,7 +170,7 @@ app.post('/api/patch', async (req, res) => {
     } = req.body || {};
 
     if (!storyboard || !instruction.trim()) {
-      return res.status(400).json({ error: 'Storyboard dan instruksi edit diperlukan.' });
+      return res.status(400).json({ error: 'Storyboard and edit instruction are required.' });
     }
 
     const { system, user } = buildSurgicalPatchPrompt(storyboard, instruction.trim());
@@ -220,7 +220,7 @@ app.post('/api/projects/:id', (req, res) => {
 
 app.post('/api/tts', async (req, res) => {
   try {
-    const { scenes = [], voice = 'id-ID-ArdiNeural', rate = '+8%' } = req.body || {};
+    const { scenes = [], voice = 'en-US-ChristopherNeural', rate = '+8%' } = req.body || {};
     const results = [];
 
     for (const sc of scenes) {

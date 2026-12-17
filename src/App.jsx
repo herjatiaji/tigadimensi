@@ -27,24 +27,24 @@ import { TigadimensiEngine } from './engine/TigadimensiEngine.js';
 import { audioBufferToWavBase64, renderMixedAudioBuffer } from './engine/sfxEngine.js';
 import { applyStoryboardPatch, estimateTokens, evaluateStoryboardQA } from './engine/storyboardQA.js';
 
-const TOKEN_HEMAT_SPEC = `Kamu adalah 3D Director untuk Tigadimensi.
-Buatkan JSON Storyboard 30 detik gaya 3D explainer Shorts (hemat token, ~100 baris).
+const COMPACT_PROMPT_FALLBACK = `You are a viral 3D Explainer Shorts Director outputting compact JSON for Tigadimensi.
+Return ONLY valid raw JSON (no markdown, no explanation).
 
-PILIHAN STYLE:
-- "blocky-isometric" (kamera isometrik, cerah, edukasi sains/mekanika)
-- "ps1-vhs" (kamera perspektif, PS1 vertex jitter, dithering, CRT VHS 1990-an)
+STYLES:
+- "blocky-isometric" (orthographic isometric diorama, beveled blocks, bloom + tilt-shift DoF)
+- "ps1-vhs" (perspective camera, low-res 216x384 aliased PS1 pixels, smooth bloom, optional VHS OSD)
 
-ENTITY TYPES TERSEDIA:
+ENTITY TYPES:
 - diorama_stage, lab_room, cubic_tree, blocky_human (props: shirt, vest, labCoat, glasses)
-- pistol, bullet, kevlar_weave, demon_core, geiger_counter
+- pistol, bullet, kevlar_weave, demon_core, geiger_counter, compound (props: { parts: [...] })
 - shockwave, arrow_3d, particles, box, cylinder, sphere, cone, glb_model (props: { url })
 
-ANIMATIONS (from/to dalam skala 0.0 - 1.0 durasi scene):
+ANIMATIONS (from/to in 0.0 - 1.0 scene progress):
 - show, hide, pop_in, move_to (fromPos/toPos), rotate_to, scale_to
 - pose (idle | aim | recoil | hold_screwdriver | slip_panic | shield_eyes | present)
 - muzzle_flash, bullet_flight (fromPos/toPos, flatten), kevlar_impact (depthFrom/To, waveFrom/To)
 - demon_core (gapFrom/To, slipFrom/To, critFrom/To), geiger (fromLevel/toLevel)
-- pulse, burst, shake (strength), glitch (strength), flash (strength, color)
+- pulse, burst, shake (strength), glitch (strength), flash (strength, color), dip_black
 
 SFX TYPES:
 - whoosh, pop, snap, gunshot, impact, metallic_clink, geiger, blue_flash, tension_drone`;
@@ -54,10 +54,10 @@ function resolveLocalizedStoryboard(sb, lang) {
   const isEn = lang === 'en';
   return {
     ...sb,
-    title: isEn && sb.title_en ? sb.title_en : sb.title,
+    title: isEn ? (sb.title_en || sb.title) : (sb.title_id || sb.title),
     scenes: (sb.scenes || []).map((sc) => ({
       ...sc,
-      narration: isEn && sc.narration_en ? sc.narration_en : sc.narration,
+      narration: isEn ? (sc.narration_en || sc.narration) : (sc.narration_id || sc.narration),
     })),
   };
 }
@@ -85,8 +85,8 @@ export default function App() {
   const [rawStoryboard, setRawStoryboard] = useState(null);
   const [jsonDraft, setJsonDraft] = useState('');
   const [style, setStyle] = useState('blocky-isometric');
-  const [language, setLanguage] = useState('id');
-  const [voice, setVoice] = useState('id-ID-ArdiNeural');
+  const [language, setLanguage] = useState('en');
+  const [voice, setVoice] = useState('en-US-ChristopherNeural');
   const [showSubtitles, setShowSubtitles] = useState(true);
   const [showVhsOsd, setShowVhsOsd] = useState(false);
   const [exportRes, setExportRes] = useState('1080');
@@ -116,7 +116,7 @@ export default function App() {
   const [patchInput, setPatchInput] = useState('');
   const [isPatching, setIsPatching] = useState(false);
   const [undoStack, setUndoStack] = useState([]);
-  const [livePromptSpec, setLivePromptSpec] = useState({ text: TOKEN_HEMAT_SPEC, tokens: 0 });
+  const [livePromptSpec, setLivePromptSpec] = useState({ text: COMPACT_PROMPT_FALLBACK, tokens: 0 });
   const [lastTokenUsage, setLastTokenUsage] = useState(null);
 
   const activeStoryboard = useMemo(
@@ -177,7 +177,7 @@ export default function App() {
         }
         refreshExports();
       } catch (err) {
-        setStatus({ type: 'error', text: `API belum terhubung: ${err.message}` });
+        setStatus({ type: 'error', text: `API connection failed: ${err.message}` });
       }
     })();
   }, [refreshExports]);
@@ -199,7 +199,7 @@ export default function App() {
       setRawStoryboard(proj);
       setJsonDraft(JSON.stringify(proj, null, 2));
       setStyle(proj.style || 'blocky-isometric');
-      const lang = proj.language || 'id';
+      const lang = proj.language || 'en';
       setLanguage(lang);
       setVoice(lang === 'en' ? proj.voice_en || 'en-US-ChristopherNeural' : proj.voice_id || 'id-ID-ArdiNeural');
       setTtsMap({});
@@ -266,7 +266,7 @@ export default function App() {
     if (!activeStoryboard || !engineRef.current) return null;
     stopPlayback();
     setIsGeneratingTts(true);
-    setStatus({ type: 'info', text: `Membuat voiceover neural (${voice}) & menyinkronkan subtitle...` });
+    setStatus({ type: 'info', text: `Synthesizing neural voiceover (${voice}) & syncing subtitles...` });
 
     try {
       const resp = await fetch('/api/tts', {
@@ -321,11 +321,11 @@ export default function App() {
       setTtsReadyKey(key);
       setStatus({
         type: 'success',
-        text: `Voiceover & SFX siap! Total durasi ${tl.totalDuration.toFixed(1)} detik. Tekan Play atau Export MP4.`,
+        text: `Voiceover & SFX ready! Total duration ${tl.totalDuration.toFixed(1)}s. Click Play or Export MP4.`,
       });
       return { ttsMap: nextTtsMap, decodedVoices: nextDecoded, mixed, timeline: tl };
     } catch (err) {
-      setStatus({ type: 'error', text: `Gagal generate TTS: ${err.message}` });
+      setStatus({ type: 'error', text: `TTS synthesis failed: ${err.message}` });
       return null;
     } finally {
       setIsGeneratingTts(false);
@@ -445,7 +445,7 @@ export default function App() {
     const totalFrames = Math.ceil(tl.totalDuration * fps);
 
     setExportProgress({ pct: 0, frame: 0, total: totalFrames });
-    setStatus({ type: 'info', text: `Merender ${totalFrames} frame (${width}×${height} @ ${fps}fps) dengan GPU lokal...` });
+    setStatus({ type: 'info', text: `Rendering ${totalFrames} frames (${width}×${height} @ ${fps}fps) on local GPU...` });
 
     let jobId = null;
     try {
@@ -499,7 +499,7 @@ export default function App() {
       for (let f = 0; f < totalFrames; f++) {
         if (cancelExportRef.current) {
           await fetch(`/api/export/cancel/${jobId}`, { method: 'POST' });
-          throw new Error('Export dibatalkan');
+          throw new Error('Export cancelled');
         }
 
         const t = f / fps;
@@ -519,7 +519,7 @@ export default function App() {
         }
       }
 
-      setStatus({ type: 'info', text: 'Menyatukan video H.264 & audio AAC dengan FFmpeg...' });
+      setStatus({ type: 'info', text: 'Muxing H.264 video & AAC audio with FFmpeg...' });
       const finRes = await fetch(`/api/export/finish/${jobId}`, { method: 'POST' });
       const finData = await finRes.json();
       if (!finRes.ok || !finData.ok) throw new Error(finData.error || 'FFmpeg finish failed');
@@ -527,13 +527,13 @@ export default function App() {
       const sizeMb = (finData.sizeBytes / (1024 * 1024)).toFixed(2);
       setStatus({
         type: 'success',
-        text: `Export MP4 selesai! (${sizeMb} MB • ${finData.outFile})`,
+        text: `MP4 export complete! (${sizeMb} MB • ${finData.outFile})`,
         url: finData.url,
         outFile: finData.outFile,
       });
       refreshExports();
     } catch (err) {
-      setStatus({ type: 'error', text: `Export gagal: ${err.message}` });
+      setStatus({ type: 'error', text: `Export failed: ${err.message}` });
     } finally {
       // Restore fast live preview resolution
       engine.resize(540, 960);
@@ -549,7 +549,7 @@ export default function App() {
     try {
       const parsed = JSON.parse(jsonDraft);
       if (!parsed.id || !Array.isArray(parsed.scenes)) {
-        throw new Error('JSON harus memiliki field "id" dan array "scenes"');
+        throw new Error('JSON must include an "id" field and a "scenes" array');
       }
       stopPlayback();
       const resp = await fetch(`/api/projects/${encodeURIComponent(parsed.id)}`, {
@@ -571,7 +571,7 @@ export default function App() {
       const pRes = await fetch('/api/projects');
       const pData = await pRes.json();
       setProjects(pData.projects || []);
-      setStatus({ type: 'success', text: `Storyboard "${parsed.id}" diterapkan & disimpan!` });
+      setStatus({ type: 'success', text: `Storyboard "${parsed.id}" applied & saved!` });
     } catch (err) {
       setStatus({ type: 'error', text: `JSON Error: ${err.message}` });
     }
@@ -581,8 +581,9 @@ export default function App() {
     const id = `custom-${Date.now().toString().slice(-4)}`;
     const tpl = {
       id,
-      title: 'Topik Baru Low-Poly',
+      title: 'New Low-Poly Topic',
       title_en: 'New Low-Poly Topic',
+      title_id: 'Topik Baru Low-Poly',
       style,
       language,
       voice_id: 'id-ID-ArdiNeural',
@@ -599,8 +600,9 @@ export default function App() {
         {
           id: 'scene_1',
           duration: 4.0,
-          narration: 'Ini adalah contoh storyboard hemat token yang siap kamu ubah ke topik apa saja.',
+          narration: 'This is a token-efficient storyboard template ready for any topic.',
           narration_en: 'This is a token-efficient storyboard template ready for any topic.',
+          narration_id: 'Ini adalah contoh storyboard hemat token yang siap kamu ubah ke topik apa saja.',
           camera: { pos: [5, 4.5, 5], target: [0, 1.1, 0], zoom: 1.1, move: 'slow-zoom-in' },
           sfx: [{ at: 0.1, type: 'pop' }],
           callouts: [{ text: 'READY TO EDIT', pos: [0, 2.3, 0], from: 0.1, color: '#38bdf8' }],
@@ -615,7 +617,7 @@ export default function App() {
     setRawStoryboard(tpl);
     setJsonDraft(JSON.stringify(tpl, null, 2));
     setRightTab('json');
-    setStatus({ type: 'info', text: 'Template baru dibuat. Edit JSON di panel kanan lalu klik Apply & Save.' });
+    setStatus({ type: 'info', text: 'New template created. Edit JSON on the right panel and click Apply & Save.' });
   };
 
   // ==========================================================
@@ -623,12 +625,12 @@ export default function App() {
   // ==========================================================
   const handleGenerateStoryboard = async () => {
     if (!topicInput.trim()) {
-      setStatus({ type: 'error', text: 'Masukkan topik video dulu (contoh: Baterai HP tertusuk paku).' });
+      setStatus({ type: 'error', text: 'Enter a video topic first (e.g. Punctured Lithium Battery).' });
       return;
     }
     stopPlayback();
     setIsGeneratingStory(true);
-    setStatus({ type: 'info', text: `Menyusun storyboard 3D Curiosity-Loop (${aiProvider})...` });
+    setStatus({ type: 'info', text: `Generating Curiosity-Loop 3D storyboard (${aiProvider})...` });
     try {
       const resp = await fetch('/api/generate', {
         method: 'POST',
@@ -660,10 +662,10 @@ export default function App() {
       const qa = evaluateStoryboardQA(resolveLocalizedStoryboard(data.storyboard, language));
       setStatus({
         type: 'success',
-        text: `Storyboard "${data.storyboard.title}" dibuat via ${data.provider}! QA ${qa.score}/10 • ~${qa.metrics.tokens} tok.`,
+        text: `Storyboard "${data.storyboard.title}" generated via ${data.provider}! QA ${qa.score}/10 • ~${qa.metrics.tokens} tok.`,
       });
     } catch (err) {
-      setStatus({ type: 'error', text: `Gagal generate: ${err.message}` });
+      setStatus({ type: 'error', text: `Generation failed: ${err.message}` });
     } finally {
       setIsGeneratingStory(false);
     }
@@ -684,10 +686,10 @@ export default function App() {
       } else {
         if (aiProvider === 'offline') {
           throw new Error(
-            'Untuk edit bahasa natural, pilih provider Ollama/Gemini/OpenAI — atau tempel langsung JSON patch {"ops":[...]} dari chat AI!'
+            'For natural-language edits, choose Ollama / Gemini / OpenAI — or paste a JSON patch {"ops":[...]} directly from any AI chat.'
           );
         }
-        setStatus({ type: 'info', text: `Meminta Surgical Patch (~150-300 tok) dari ${aiProvider}...` });
+        setStatus({ type: 'info', text: `Requesting Surgical Patch (~150-300 tok) from ${aiProvider}...` });
         const resp = await fetch('/api/patch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -708,7 +710,7 @@ export default function App() {
       }
 
       const { storyboard: patched, applied } = applyStoryboardPatch(rawStoryboard, patchObj);
-      if (applied === 0) throw new Error('Tidak ada op patch yang cocok dengan storyboard saat ini.');
+      if (applied === 0) throw new Error('No patch operations matched the current storyboard.');
 
       // Push receipt to undo stack (CozyClay pattern)
       setUndoStack((prev) => [...prev.slice(-8), rawStoryboard]);
@@ -737,7 +739,7 @@ export default function App() {
       });
       setStatus({
         type: 'success',
-        text: `Surgical Patch berhasil (${applied} perubahan, ~${patchTok} token output — hemat ~80% token!).`,
+        text: `Surgical Patch applied (${applied} change${applied > 1 ? 's' : ''}, ~${patchTok} output tokens — saves ~80% tokens!).`,
       });
     } catch (err) {
       setStatus({ type: 'error', text: `Patch error: ${err.message}` });
@@ -758,7 +760,7 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(prev),
     });
-    setStatus({ type: 'info', text: 'Perubahan patch terakhir dibatalkan (Undo Receipt).' });
+    setStatus({ type: 'info', text: 'Reverted last patch (Undo Receipt).' });
   };
 
   const timeline = useMemo(() => {
@@ -791,17 +793,17 @@ export default function App() {
               const found = projects.find((p) => p.id === e.target.value);
               if (found) selectProject(found);
             }}
-            title="Pilih Storyboard"
+            title="Select Storyboard"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.title} ({p.style === 'ps1-vhs' ? 'PS1 VHS' : 'Blocky Iso'})
+                {language === 'en' ? (p.title_en || p.title) : (p.title_id || p.title)} ({p.style === 'ps1-vhs' ? 'PS1 VHS' : 'Blocky Iso'})
               </option>
             ))}
           </select>
 
           {/* Dual-Style Switcher */}
-          <div className="segmented" title="Ganti Gaya 3D Secara Instan">
+          <div className="segmented" title="Switch 3D Style Live">
             <button
               className={style === 'blocky-isometric' ? 'active' : ''}
               onClick={() => setStyle('blocky-isometric')}
@@ -817,12 +819,12 @@ export default function App() {
           </div>
 
           {/* Language Toggle */}
-          <div className="segmented" title="Bahasa Narasi & Subtitle">
-            <button className={language === 'id' ? 'active' : ''} onClick={() => handleLanguageChange('id')}>
-              <Languages size={13} /> ID
-            </button>
+          <div className="segmented" title="Narration & Subtitle Language">
             <button className={language === 'en' ? 'active' : ''} onClick={() => handleLanguageChange('en')}>
-              EN
+              <Languages size={13} /> EN
+            </button>
+            <button className={language === 'id' ? 'active' : ''} onClick={() => handleLanguageChange('id')}>
+              ID
             </button>
           </div>
 
@@ -837,7 +839,7 @@ export default function App() {
               setTtsReadyKey('');
             }}
             style={{ maxWidth: 195 }}
-            title="Suara Narator Edge-TTS"
+            title="Edge-TTS Narrator Voice"
           >
             {voices.map((v) => (
               <option key={v.id} value={v.id}>
@@ -954,7 +956,7 @@ export default function App() {
               <Download size={12} /> Rendered MP4 Exports ({exportsList.length})
             </div>
             {exportsList.length === 0 ? (
-              <div className="mini-label">Belum ada export. Klik Export MP4 di atas.</div>
+              <div className="mini-label">No exports yet. Click Export MP4 above.</div>
             ) : (
               exportsList.slice(0, 6).map((ex) => (
                 <div key={ex.name} className="export-item">
@@ -996,7 +998,7 @@ export default function App() {
                   <RotateCcw size={14} />
                 </button>
                 <span className="mini-label">
-                  <Volume2 size={13} /> {ttsReadyKey ? 'Voice + SFX Ready' : 'SFX Ready (Klik Generate Voice untuk TTS)'}
+                  <Volume2 size={13} /> {ttsReadyKey ? 'Voice + SFX Ready' : 'SFX Ready (Click Generate Voice for TTS)'}
                 </span>
               </div>
               <div className="time-readout">
@@ -1071,8 +1073,8 @@ export default function App() {
               <span className={`qa-pill ${qaReport.passed ? 'pass' : 'warn'}`}>
                 <CheckCircle2 size={11} /> QA {qaReport.score}/10
               </span>
-              <span className="token-pill" title="Estimasi ukuran JSON vs menulis kode Three.js/Blender dari nol">
-                ~{qaReport.metrics.tokens} tok ({qaReport.metrics.savingsMultiplier}× hemat)
+              <span className="token-pill" title="Estimated JSON size vs. writing raw Three.js / Blender code from scratch">
+                ~{qaReport.metrics.tokens} tok ({qaReport.metrics.savingsMultiplier}× savings)
               </span>
             </div>
             {qaReport.issues.length > 0 && (
@@ -1092,23 +1094,23 @@ export default function App() {
                 <div className="ai-card-title">
                   <span>
                     <Wand2 size={13} style={{ verticalAlign: -2, marginRight: 5, color: '#38bdf8' }} />
-                    Generate Video Baru (Curiosity-Loop)
+                    Generate New Video (Curiosity-Loop)
                   </span>
                 </div>
                 <input
                   id="topic-input"
                   name="topic"
                   className="text-input"
-                  placeholder="Contoh: Baterai HP tertusuk paku..."
+                  placeholder="e.g. Punctured Lithium Battery..."
                   value={topicInput}
                   onChange={(e) => setTopicInput(e.target.value)}
                 />
                 <div className="chip-row">
-                  <button className="chip-btn" onClick={() => setTopicInput('Baterai HP tertusuk paku')}>
-                    Baterai HP tertusuk paku
+                  <button className="chip-btn" onClick={() => setTopicInput('Punctured Lithium Battery')}>
+                    Punctured Lithium Battery
                   </button>
-                  <button className="chip-btn" onClick={() => setTopicInput('Implosi Kapal Selam Titan')}>
-                    Implosi Kapal Selam Titan
+                  <button className="chip-btn" onClick={() => setTopicInput('Titan Submarine Implosion')}>
+                    Titan Submarine Implosion
                   </button>
                 </div>
 
@@ -1119,8 +1121,8 @@ export default function App() {
                   value={aiProvider}
                   onChange={(e) => setAiProvider(e.target.value)}
                 >
-                  <option value="offline">Offline Compound Synth (0 Token / Instant)</option>
-                  <option value="ollama">Ollama Local (Gratis di Laptop)</option>
+                  <option value="offline">Offline Compound Synth (0 Tokens / Instant)</option>
+                  <option value="ollama">Ollama Local (Free on Device)</option>
                   <option value="gemini">Google Gemini API (BYOK)</option>
                   <option value="openai">OpenAI / OpenRouter / Groq (BYOK)</option>
                 </select>
@@ -1147,7 +1149,7 @@ export default function App() {
                         name="aiApiKey"
                         type="password"
                         className="text-input"
-                        placeholder="API Key (atau set env GEMINI_API_KEY / OPENAI_API_KEY)"
+                        placeholder="API Key (or set GEMINI_API_KEY / OPENAI_API_KEY env)"
                         value={aiApiKey}
                         onChange={(e) => setAiApiKey(e.target.value)}
                       />
@@ -1184,13 +1186,13 @@ export default function App() {
                 <div className="ai-card-title">
                   <span>
                     <Wrench size={13} style={{ verticalAlign: -2, marginRight: 5, color: '#4ade80' }} />
-                    Surgical Patch Edit (Hemat ~80% Token)
+                    Surgical Patch Edit (~80% Token Savings)
                   </span>
                   {undoStack.length > 0 && (
                     <button
                       className="chip-btn"
                       onClick={handleUndoPatch}
-                      title="Batalkan patch terakhir (Undo Receipt)"
+                      title="Revert last patch (Undo Receipt)"
                     >
                       <Undo2 size={10} style={{ verticalAlign: -1, marginRight: 3 }} />
                       Undo ({undoStack.length})
@@ -1204,7 +1206,7 @@ export default function App() {
                   style={{ minHeight: 95, flex: 'none' }}
                   spellCheck={false}
                   placeholder={
-                    'Ketik revisi singkat (via Ollama/Gemini) ATAU tempel JSON Patch:\n{"ops":[{"op":"setMeta","fields":{"title":"Judul Baru"}}]}'
+                    'Type a short revision (via Ollama/Gemini) OR paste a JSON Patch:\n{"ops":[{"op":"setMeta","fields":{"title":"New Title"}}]}'
                   }
                   value={patchInput}
                   onChange={(e) => setPatchInput(e.target.value)}
@@ -1235,7 +1237,7 @@ export default function App() {
                 <button className="btn btn-success" style={{ flex: 1 }} onClick={handleApplyAndSaveJson}>
                   <Save size={14} /> Apply &amp; Save JSON
                 </button>
-                <button className="btn" onClick={handleCreateTemplate} title="Buat Template Storyboard Baru">
+                <button className="btn" onClick={handleCreateTemplate} title="Create New Storyboard Template">
                   <Plus size={14} /> New
                 </button>
               </div>
@@ -1251,7 +1253,7 @@ export default function App() {
                     navigator.clipboard?.writeText(livePromptSpec.text);
                     setStatus({
                       type: 'success',
-                      text: `Prompt spec (~${livePromptSpec.tokens} token) disalin! Tempel ke chat AI mana saja.`,
+                      text: `Compact prompt (~${livePromptSpec.tokens} tokens) copied! Paste into any AI chat.`,
                     });
                   }}
                 >

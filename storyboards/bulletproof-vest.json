@@ -1,9 +1,10 @@
 {
   "id": "bulletproof-vest",
-  "title": "Cara Kerja Rompi Antipeluru",
+  "title": "How a Bulletproof Vest Works",
   "title_en": "How a Bulletproof Vest Works",
+  "title_id": "Cara Kerja Rompi Antipeluru",
   "style": "blocky-isometric",
-  "language": "id",
+  "language": "en",
   "voice_id": "id-ID-ArdiNeural",
   "voice_en": "en-US-ChristopherNeural",
   "rate": "+8%",

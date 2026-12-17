@@ -33,7 +33,7 @@ export function evaluateStoryboardQA(storyboard) {
     return {
       score: 0,
       passed: false,
-      issues: ['Storyboard belum memiliki array "scenes".'],
+      issues: ['Storyboard is missing a "scenes" array.'],
       metrics: { tokens: 0, rawCodeRatio: 0, sceneCount: 0, entityCount: 0 },
     };
   }
@@ -47,16 +47,16 @@ export function evaluateStoryboardQA(storyboard) {
   const firstNarration = (scenes[0]?.narration || '').toLowerCase();
   if (!firstNarration) {
     score -= 1.5;
-    issues.push('Beat #1 belum memiliki narasi hook.');
+    issues.push('Beat #1 is missing a narration hook.');
   } else if (WEAK_HOOK_PATTERNS.some((p) => firstNarration.includes(p))) {
     score -= 2.0;
-    issues.push('Hook terlalu klise ("Pada suatu hari / Once upon a time") — mulai langsung di aksi/pertanyaan.');
+    issues.push('Hook is too generic ("Once upon a time") — start directly in media res with an action or question.');
   }
 
-  // 2. Beat cadence audit (ZackD pacing: 4-8 fast beats)
+  // 2. Beat cadence audit (Shorts pacing: 4-8 fast beats)
   if (scenes.length < 3) {
     score -= 1.5;
-    issues.push(`Hanya ${scenes.length} beat — idealnya 4–6 beat cepat (3–5 detik per beat).`);
+    issues.push(`Only ${scenes.length} beats — aim for 4–6 fast beats (3–5s each).`);
   }
 
   // 3. Camera variety, animation density, SFX presence & target validation (matinsizen QA Gate)
@@ -90,23 +90,23 @@ export function evaluateStoryboardQA(storyboard) {
 
   if (duplicateCams > 0) {
     score -= Math.min(1.5, duplicateCams * 0.5);
-    issues.push(`${duplicateCams} transisi kamera memakai gerakan identik berturut-turut.`);
+    issues.push(`${duplicateCams} consecutive scene transition(s) repeat the same camera motion.`);
   }
   if (missingSfx > 0) {
     score -= Math.min(1.5, missingSfx * 0.4);
-    issues.push(`${missingSfx} beat belum memiliki SFX cue (audio menjual animasi).`);
+    issues.push(`${missingSfx} beat(s) are missing SFX cues (sound sells animation).`);
   }
   if (invalidTargets > 0) {
     score -= Math.min(2.5, invalidTargets * 0.8);
-    issues.push(`${invalidTargets} action menunjuk entity target yang tidak ada di "entities".`);
+    issues.push(`${invalidTargets} action(s) reference an entity ID not found in "entities".`);
   }
   if (totalActions < scenes.length) {
     score -= 1.2;
-    issues.push('Terlalu sedikit animasi 3D per beat — tambahkan gerakan objek atau pose.');
+    issues.push('Too few 3D animations per beat — add object motions or character poses.');
   }
   if (linearAnims > 1) {
     score -= 0.5;
-    issues.push(`${linearAnims} animasi memakai easing "linear" — gunakan outCubic / outBack agar lebih hidup.`);
+    issues.push(`${linearAnims} animation(s) use "linear" easing — prefer outCubic / outBack for livelier motion.`);
   }
 
   const finalScore = Math.max(0, Math.min(10, Number(score.toFixed(1))));

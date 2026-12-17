@@ -1,9 +1,10 @@
 {
   "id": "demon-core",
-  "title": "Insiden Demon Core 1946",
+  "title": "The Demon Core Incident (1946)",
   "title_en": "The Demon Core Incident (1946)",
+  "title_id": "Insiden Demon Core 1946",
   "style": "ps1-vhs",
-  "language": "id",
+  "language": "en",
   "voice_id": "id-ID-ArdiNeural",
   "voice_en": "en-US-ChristopherNeural",
   "rate": "+6%",

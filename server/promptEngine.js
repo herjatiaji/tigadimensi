@@ -7,12 +7,12 @@
  *  4. akhaliq/qwen35-3d-coder-studio (HF)   -> Budget-aware compact procedural assembly + Surgical Patch Mode
  */
 
-export function buildDirectorSystemPrompt({ style = 'blocky-isometric', language = 'id' } = {}) {
-  const langLabel = language === 'en' ? 'English' : 'Bahasa Indonesia (conversational, punchy Shorts narration)';
+export function buildDirectorSystemPrompt({ style = 'blocky-isometric', language = 'en' } = {}) {
+  const langLabel = language === 'id' ? 'Bahasa Indonesia (conversational, punchy Shorts narration)' : 'English (concise, punchy Shorts narration)';
   const styleNote =
     style === 'ps1-vhs'
-      ? 'Style "ps1-vhs": moody dark late-90s PS1 atmosphere (digisalvation look), perspective camera (add ps1Pos/ps1Target), warm practical lights + emissive accents.'
-      : 'Style "blocky-isometric": CG Boost Cubic Worlds beveled miniature diorama, orthographic isometric camera (pos around [5,4.5,5]), clean vibrant colors + glowing accents.';
+      ? 'Style "ps1-vhs": moody dark late-90s low-res PS1 atmosphere, perspective camera (add ps1Pos/ps1Target), warm practical lights + emissive accents.'
+      : 'Style "blocky-isometric": beveled low-poly miniature isometric diorama, orthographic camera (pos around [5,4.5,5]), clean vibrant colors + glowing accents.';
 
   return `You are a viral 3D Explainer Shorts Director outputting compact JSON for Tigadimensi.
 Return ONLY valid raw JSON (no markdown, no explanation).
@@ -128,7 +128,7 @@ export async function callLLM({ provider = 'ollama', model, apiKey, baseUrl, sys
 
   if (provider === 'gemini') {
     const key = (apiKey || process.env.GEMINI_API_KEY || '').trim();
-    if (!key) throw new Error('Gemini API key belum diisi.');
+    if (!key) throw new Error('Gemini API key is not configured.');
     const mdl = model || 'gemini-2.5-flash';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(key)}`;
     const resp = await fetch(url, {
@@ -202,8 +202,8 @@ export async function callLLM({ provider = 'ollama', model, apiKey, baseUrl, sys
  * Uses our new `compound` procedural beveled-3D parts so users can test instant topic generation
  * even without Ollama or any API key configured.
  */
-export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometric', language = 'id' }) {
-  const cleanTopic = (topic || 'Cara Kerja Baterai Lithium').trim();
+export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometric', language = 'en' }) {
+  const cleanTopic = (topic || 'Punctured Lithium Battery').trim();
   const slug = cleanTopic
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

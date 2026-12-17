@@ -86,9 +86,9 @@ Open **`http://localhost:5173`** in Chrome or Edge:
 
 ## Included Demo Storyboards
 
-1. **`storyboards/bulletproof-vest.json`** (*Cara Kerja Rompi Antipeluru* / *How a Bulletproof Vest Works*) — Showcases **Blocky Isometric** style with an interactive deforming 3D Kevlar aramid weave cutaway, bullet flattening, kinetic energy heatwaves, and 3D force arrows.
-2. **`storyboards/demon-core.json`** (*Insiden Demon Core 1946* / *The Demon Core Incident*) — Showcases **Retro PS1 / VHS** style inside a 1946 Los Alamos bunker with swinging lamp, articulated scientist, slipping flathead screwdriver, slamming beryllium hemisphere, Geiger counter, and supercritical Cherenkov blue flash.
-3. **`storyboards/baterai-hp-tertusuk-paku.json`** — Generated via the built-in **`compound`** procedural 3D entity synth (lithium battery pouch + piercing nail + thermal runaway chain reaction).
+1. **`storyboards/bulletproof-vest.json`** (*How a Bulletproof Vest Works*) — Showcases **Blocky Isometric** style with an interactive deforming 3D Kevlar aramid weave cutaway, bullet flattening, kinetic energy heatwaves, and 3D force arrows.
+2. **`storyboards/demon-core.json`** (*The Demon Core Incident (1946)*) — Showcases **Retro PS1 / VHS** style inside a 1946 Los Alamos bunker with swinging lamp, articulated scientist, slipping flathead screwdriver, slamming beryllium hemisphere, Geiger counter, and supercritical Cherenkov blue flash.
+3. **`storyboards/punctured-lithium-battery.json`** (*Punctured Lithium Battery*) — Generated via the built-in **`compound`** procedural 3D entity synth (lithium battery pouch + piercing nail + thermal runaway chain reaction).
 
 ---
 

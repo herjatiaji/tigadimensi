@@ -73,7 +73,7 @@ def main():
     asyncio.run(
         synthesize(
             text=payload["text"],
-            voice=payload.get("voice", "id-ID-ArdiNeural"),
+            voice=payload.get("voice", "en-US-ChristopherNeural"),
             rate=payload.get("rate", "+8%"),
             out_mp3=payload["out_mp3"],
             out_json=payload["out_json"],

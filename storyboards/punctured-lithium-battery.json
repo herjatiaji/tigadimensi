@@ -1,0 +1,154 @@
+{
+  "id": "punctured-lithium-battery",
+  "title": "Punctured Lithium Battery",
+  "title_en": "Punctured Lithium Battery",
+  "title_id": "Baterai HP Tertusuk Paku",
+  "style": "blocky-isometric",
+  "language": "en",
+  "voice_id": "id-ID-ArdiNeural",
+  "voice_en": "en-US-ChristopherNeural",
+  "rate": "+8%",
+  "fps": 30,
+  "vhsDate": "DEC 17 1997",
+  "vhsTapeLabel": "CASE #099",
+  "environment": {
+    "bgTop": "#1b2e4f",
+    "bgBottom": "#0c1426",
+    "ps1FogColor": "#151419",
+    "ps1FogDensity": 0.042
+  },
+  "entities": [
+    {
+      "id": "stage",
+      "type": "diorama_stage",
+      "pos": [0, 0, 0],
+      "props": { "width": 7.4, "depth": 5.4, "accentColor": "#f59e0b" }
+    },
+    {
+      "id": "tree_l",
+      "type": "cubic_tree",
+      "pos": [-3.0, 0, -1.9],
+      "scale": 0.85,
+      "props": { "seed": 31 }
+    },
+    {
+      "id": "subject",
+      "type": "compound",
+      "pos": [0, 1.1, 0],
+      "props": {
+        "parts": [
+          { "shape": "box", "pos": [0, 0, 0], "size": [1.5, 0.32, 2.3], "color": "#334155", "metalness": 0.5 },
+          { "shape": "box", "pos": [0, 0.02, 0], "size": [1.3, 0.22, 2.05], "color": "#1e293b" },
+          { "shape": "box", "pos": [0, 0.08, -0.45], "size": [1.15, 0.07, 0.75], "color": "#ef4444", "emissive": "#ef4444", "emissiveIntensity": 0.35 },
+          { "shape": "box", "pos": [0, 0.08, 0.45], "size": [1.15, 0.07, 0.75], "color": "#38bdf8", "emissive": "#38bdf8", "emissiveIntensity": 0.35 },
+          { "shape": "box", "pos": [0, 0.14, 0], "size": [1.22, 0.03, 0.16], "color": "#facc15", "emissive": "#facc15", "emissiveIntensity": 0.6 }
+        ]
+      }
+    },
+    {
+      "id": "trigger",
+      "type": "compound",
+      "pos": [0, 3.0, 0],
+      "props": {
+        "parts": [
+          { "shape": "cylinder", "pos": [0, 0, 0], "size": [0.06, 1.2, 0.06], "color": "#cbd5e1", "metalness": 0.85 },
+          { "shape": "cylinder", "pos": [0, 0.62, 0], "size": [0.18, 0.08, 0.18], "color": "#94a3b8", "metalness": 0.8 },
+          { "shape": "cone", "pos": [0, -0.72, 0], "rot": [3.14, 0, 0], "size": [0.06, 0.26, 0.06], "color": "#e2e8f0", "metalness": 0.9 }
+        ]
+      }
+    },
+    {
+      "id": "wave",
+      "type": "shockwave",
+      "pos": [0, 1.25, 0],
+      "rot": [1.57, 0, 0],
+      "props": { "color": "#f97316", "maxScale": 4.5 },
+      "visible": false
+    },
+    {
+      "id": "sparks",
+      "type": "particles",
+      "pos": [0, 1.35, 0],
+      "props": { "count": 30, "color": "#fbbf24", "gravity": -2.8, "seed": 88 },
+      "visible": false
+    },
+    {
+      "id": "arrow_1",
+      "type": "arrow_3d",
+      "pos": [0, 2.0, 0],
+      "rot": [0, 0, 1.57],
+      "props": { "color": "#38bdf8" },
+      "visible": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 4.2,
+      "narration": "What actually happens when a sharp nail punctures a lithium-ion battery? It turns violent faster than you think.",
+      "narration_en": "What actually happens when a sharp nail punctures a lithium-ion battery? It turns violent faster than you think.",
+      "narration_id": "Apa yang sebenarnya terjadi saat paku tajam menusuk baterai lithium? Reaksinya jauh lebih cepat dari dugaanmu.",
+      "camera": { "pos": [5.6, 4.8, 5.8], "target": [0, 1.2, 0], "ps1Pos": [2.5, 2.2, 4.2], "ps1Target": [0, 1.2, 0], "zoom": 0.9, "move": "slow-zoom-in" },
+      "sfx": [{ "at": 0.08, "type": "whoosh", "volume": 0.5 }],
+      "callouts": [{ "text": "LITHIUM-ION CELL", "pos": [0, 2.4, 0], "from": 0.15, "to": 0.95, "color": "#38bdf8" }],
+      "actions": [
+        { "target": "subject", "anim": "pop_in", "from": 0, "to": 0.35 },
+        { "target": "trigger", "anim": "pop_in", "from": 0.35, "to": 0.65 }
+      ]
+    },
+    {
+      "id": "misconception",
+      "duration": 4.2,
+      "narration": "Most people assume the liquid inside simply leaks out and catches fire like gasoline.",
+      "narration_en": "Most people assume the liquid inside simply leaks out and catches fire like gasoline.",
+      "narration_id": "Kebanyakan orang mengira cairannya cuma bocor lalu terbakar seperti bensin.",
+      "camera": { "pos": [4.6, 3.8, 5.2], "target": [0, 1.3, 0], "ps1Pos": [1.8, 2.0, 3.2], "ps1Target": [0, 1.25, 0], "zoom": 1.12, "move": "orbit-left" },
+      "sfx": [{ "at": 0.12, "type": "tension_drone", "volume": 0.45 }],
+      "callouts": [{ "text": "SEPARATOR LAYER", "pos": [0, 2.15, 0], "from": 0.2, "to": 0.9, "color": "#facc15" }],
+      "actions": [
+        { "target": "trigger", "anim": "move_to", "from": 0.1, "to": 0.85, "fromPos": [0, 3.0, 0], "toPos": [0, 1.9, 0], "ease": "inOutCubic" },
+        { "anim": "dip_black", "from": 0.88, "to": 1.0 }
+      ]
+    },
+    {
+      "id": "twist_impact",
+      "duration": 4.6,
+      "narration": "But in reality, tearing the paper-thin inner separator shorts both electrodes and triggers instant thermal runaway!",
+      "narration_en": "But in reality, tearing the paper-thin inner separator shorts both electrodes and triggers instant thermal runaway!",
+      "narration_id": "Padahal nyatanya, robeknya lapisan pemisah tipis itu langsung memicu korsleting dan ledakan panas berantai!",
+      "show": ["wave", "sparks"],
+      "camera": { "pos": [4.2, 3.4, 4.6], "target": [0, 1.25, 0], "ps1Pos": [1.7, 1.85, 2.9], "ps1Target": [0, 1.25, 0], "zoom": 1.28, "move": "dolly-in" },
+      "sfx": [
+        { "at": 0.15, "type": "impact", "volume": 0.85 },
+        { "at": 0.25, "type": "blue_flash", "volume": 0.55 }
+      ],
+      "callouts": [{ "text": "THERMAL RUNAWAY!", "pos": [0, 2.35, 0], "from": 0.18, "to": 0.95, "color": "#ef4444" }],
+      "actions": [
+        { "target": "trigger", "anim": "move_to", "from": 0, "to": 0.22, "fromPos": [0, 1.9, 0], "toPos": [0, 1.35, 0], "ease": "outExpo" },
+        { "target": "wave", "anim": "pulse", "from": 0.18, "to": 0.92 },
+        { "target": "sparks", "anim": "burst", "from": 0.18, "to": 0.9 },
+        { "anim": "shake", "from": 0.18, "to": 0.55, "strength": 0.28 },
+        { "anim": "flash", "from": 0.18, "to": 0.45, "strength": 0.72, "color": "#ff8833" },
+        { "anim": "glitch", "from": 0.18, "to": 0.6, "strength": 0.7 }
+      ]
+    },
+    {
+      "id": "payoff",
+      "duration": 4.4,
+      "narration": "Temperatures spike past six hundred degrees in milliseconds, turning the casing into a pressurized torch.",
+      "narration_en": "Temperatures spike past six hundred degrees in milliseconds, turning the casing into a pressurized torch.",
+      "narration_id": "Suhu melonjak di atas enam ratus derajat dalam milidetik, mengubah casing baterai menjadi semburan api bertekanan.",
+      "show": ["arrow_1"],
+      "camera": { "pos": [5.8, 5.0, 6.0], "target": [0, 1.2, 0], "ps1Pos": [2.8, 2.5, 4.6], "ps1Target": [0, 1.2, 0], "zoom": 0.88, "move": "slow-zoom-out" },
+      "sfx": [
+        { "at": 0.08, "type": "snap", "volume": 0.5 },
+        { "at": 0.3, "type": "pop", "volume": 0.45 }
+      ],
+      "callouts": [{ "text": "600°C GAS RELEASE", "pos": [0, 2.6, 0], "from": 0.2, "to": 0.96, "color": "#22c55e" }],
+      "actions": [
+        { "target": "subject", "anim": "scale_to", "from": 0, "to": 0.45, "fromScale": 1, "toScale": 1.15, "ease": "outBack" },
+        { "target": "arrow_1", "anim": "pop_in", "from": 0.2, "to": 0.5 }
+      ]
+    }
+  ]
+}
