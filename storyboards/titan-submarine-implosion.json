@@ -1,0 +1,912 @@
+{
+  "id": "titan-submarine-implosion",
+  "title": "Titan Submarine Implosion",
+  "title_en": "Titan Submarine Implosion",
+  "title_id": "Implosi Kapal Selam Titan",
+  "style": "blocky-isometric",
+  "language": "en",
+  "voice_id": "id-ID-ArdiNeural",
+  "voice_en": "en-US-ChristopherNeural",
+  "rate": "+8%",
+  "fps": 30,
+  "vhsDate": "JUN 18 2023",
+  "vhsTapeLabel": "DEPTH 3800M",
+  "environment": {
+    "mood": "deep-sea"
+  },
+  "entities": [
+    {
+      "id": "env",
+      "type": "deep_ocean",
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "sub",
+      "type": "compound",
+      "pos": [
+        0,
+        1.55,
+        0
+      ],
+      "props": {
+        "parts": [
+          {
+            "name": "outerHull",
+            "shape": "cylinder",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "rot": [
+              0,
+              0,
+              1.57
+            ],
+            "size": [
+              0.56,
+              2.3,
+              0.56
+            ],
+            "color": "#e2e8f0",
+            "metalness": 0.45,
+            "roughness": 0.35
+          },
+          {
+            "name": "carbonCore",
+            "shape": "cylinder",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "rot": [
+              0,
+              0,
+              1.57
+            ],
+            "size": [
+              0.46,
+              2.05,
+              0.46
+            ],
+            "color": "#334155",
+            "metalness": 0.35,
+            "roughness": 0.55
+          },
+          {
+            "name": "innerCabin",
+            "shape": "cylinder",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "rot": [
+              0,
+              0,
+              1.57
+            ],
+            "size": [
+              0.34,
+              1.75,
+              0.34
+            ],
+            "color": "#1e293b",
+            "emissive": "#38bdf8",
+            "emissiveIntensity": 0.45
+          },
+          {
+            "name": "noseDome",
+            "shape": "sphere",
+            "pos": [
+              1.18,
+              0,
+              0
+            ],
+            "size": [
+              0.55,
+              0.55,
+              0.55
+            ],
+            "color": "#cbd5e1",
+            "metalness": 0.65,
+            "roughness": 0.28
+          },
+          {
+            "name": "viewport",
+            "shape": "sphere",
+            "pos": [
+              1.56,
+              0,
+              0
+            ],
+            "size": [
+              0.22,
+              0.22,
+              0.22
+            ],
+            "color": "#7dd3fc",
+            "emissive": "#38bdf8",
+            "emissiveIntensity": 1.8
+          },
+          {
+            "name": "tailCone",
+            "shape": "cone",
+            "pos": [
+              -1.45,
+              0,
+              0
+            ],
+            "rot": [
+              0,
+              0,
+              1.57
+            ],
+            "size": [
+              0.44,
+              0.85,
+              0.44
+            ],
+            "color": "#cbd5e1",
+            "metalness": 0.45
+          },
+          {
+            "name": "fin",
+            "shape": "box",
+            "pos": [
+              -1.1,
+              0.48,
+              0
+            ],
+            "size": [
+              0.52,
+              0.42,
+              0.1
+            ],
+            "color": "#f97316"
+          },
+          {
+            "name": "skidL",
+            "shape": "box",
+            "pos": [
+              0,
+              -0.62,
+              0.38
+            ],
+            "size": [
+              2.05,
+              0.1,
+              0.14
+            ],
+            "color": "#475569",
+            "metalness": 0.5
+          },
+          {
+            "name": "skidR",
+            "shape": "box",
+            "pos": [
+              0,
+              -0.62,
+              -0.38
+            ],
+            "size": [
+              2.05,
+              0.1,
+              0.14
+            ],
+            "color": "#475569",
+            "metalness": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "crush_arrows",
+      "type": "flow_stream",
+      "pos": [
+        0,
+        1.55,
+        0
+      ],
+      "props": {
+        "mode": "implode_arrows",
+        "count": 14,
+        "radius": 2.35,
+        "color": "#ef4444"
+      },
+      "visible": false
+    },
+    {
+      "id": "bubbles",
+      "type": "flow_stream",
+      "pos": [
+        0,
+        1.55,
+        0
+      ],
+      "props": {
+        "mode": "boil",
+        "count": 32,
+        "span": 1.6,
+        "height": 2.4,
+        "color": "#7dd3fc"
+      },
+      "visible": false
+    },
+    {
+      "id": "wave",
+      "type": "shockwave",
+      "pos": [
+        0,
+        1.55,
+        0
+      ],
+      "rot": [
+        1.57,
+        0,
+        0
+      ],
+      "props": {
+        "color": "#38e8ff",
+        "maxScale": 5.5
+      },
+      "visible": false
+    },
+    {
+      "id": "debris",
+      "type": "particles",
+      "pos": [
+        0,
+        1.55,
+        0
+      ],
+      "props": {
+        "count": 34,
+        "color": "#cbd5e1",
+        "gravity": -1.2,
+        "upward": 0.2,
+        "seed": 3800
+      },
+      "visible": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 4.2,
+      "narration": "Nearly four kilometers beneath the Atlantic Ocean, the ocean presses down with the weight of the Eiffel Tower on every square meter.",
+      "narration_en": "Nearly four kilometers beneath the Atlantic Ocean, the ocean presses down with the weight of the Eiffel Tower on every square meter.",
+      "narration_id": "Hampir empat kilometer di bawah Samudra Atlantik, tekanan air laut setara beban Menara Eiffel di setiap meter persegi.",
+      "camera": {
+        "pos": [
+          5.6,
+          3.8,
+          5.8
+        ],
+        "target": [
+          0,
+          1.55,
+          0
+        ],
+        "ps1Pos": [
+          2.8,
+          2.2,
+          4.4
+        ],
+        "ps1Target": [
+          0,
+          1.55,
+          0
+        ],
+        "zoom": 0.92,
+        "move": "slow-zoom-in"
+      },
+      "gauges": [
+        {
+          "label": "HULL PRESSURE",
+          "unit": "ATM",
+          "fromVal": 1,
+          "toVal": 180,
+          "minVal": 1,
+          "maxVal": 380,
+          "warnAt": 150,
+          "dangerAt": 320,
+          "from": 0.1,
+          "to": 0.95
+        }
+      ],
+      "callouts": [
+        {
+          "text": "3,800 METERS DEEP",
+          "pos": [
+            0,
+            2.55,
+            0
+          ],
+          "from": 0.15,
+          "to": 0.95,
+          "color": "#38bdf8"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.08,
+          "type": "tension_drone",
+          "volume": 0.55
+        }
+      ],
+      "actions": [
+        {
+          "target": "sub",
+          "anim": "pop_in",
+          "from": 0,
+          "to": 0.25
+        },
+        {
+          "target": "sub",
+          "anim": "bob",
+          "from": 0.2,
+          "to": 1,
+          "amp": 0.1,
+          "freq": 2
+        }
+      ]
+    },
+    {
+      "id": "myth",
+      "duration": 4.2,
+      "narration": "Many people imagine a deep-sea hull failure starts as a slow, dramatic water leak flooding the cabin.",
+      "narration_en": "Many people imagine a deep-sea hull failure starts as a slow, dramatic water leak flooding the cabin.",
+      "narration_id": "Banyak orang mengira kebocoran kapal selam di laut dalam dimulai dari rembesan air perlahan ke dalam kabin.",
+      "verdict": {
+        "type": "myth",
+        "text": "SLOW WATER LEAK",
+        "from": 0.1,
+        "to": 0.85
+      },
+      "camera": {
+        "pos": [
+          4.6,
+          3.2,
+          5
+        ],
+        "target": [
+          0.4,
+          1.55,
+          0
+        ],
+        "ps1Pos": [
+          2.2,
+          2,
+          3.4
+        ],
+        "ps1Target": [
+          0.4,
+          1.55,
+          0
+        ],
+        "zoom": 1.1,
+        "move": "orbit-left"
+      },
+      "gauges": [
+        {
+          "label": "HULL PRESSURE",
+          "unit": "ATM",
+          "fromVal": 180,
+          "toVal": 300,
+          "minVal": 1,
+          "maxVal": 380,
+          "warnAt": 150,
+          "dangerAt": 320,
+          "from": 0,
+          "to": 0.85
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.1,
+          "type": "whoosh",
+          "volume": 0.45
+        }
+      ],
+      "actions": [
+        {
+          "target": "sub",
+          "anim": "bob",
+          "from": 0,
+          "to": 0.88,
+          "amp": 0.08,
+          "freq": 2.2
+        },
+        {
+          "anim": "dip_black",
+          "from": 0.88,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "cutaway",
+      "duration": 4.6,
+      "stepBadge": "STEP 1/3 • CARBON FIBER SHELL",
+      "verdict": {
+        "type": "reality",
+        "text": "20-MILLISECOND IMPLOSION",
+        "from": 0.04,
+        "to": 0.42
+      },
+      "narration": "But in reality, repeated deep dives create microscopic delamination cracks inside a cylindrical carbon-fiber hull.",
+      "narration_en": "But in reality, repeated deep dives create microscopic delamination cracks inside a cylindrical carbon-fiber hull.",
+      "narration_id": "Padahal nyatanya, penyelaman berulang memicu retakan mikroskopis di dalam lapisan serat karbon lambung kapal.",
+      "camera": {
+        "pos": [
+          4,
+          2.9,
+          4.4
+        ],
+        "target": [
+          0,
+          1.55,
+          0
+        ],
+        "ps1Pos": [
+          1.9,
+          1.9,
+          3
+        ],
+        "ps1Target": [
+          0,
+          1.55,
+          0
+        ],
+        "zoom": 1.32,
+        "move": "dolly-in"
+      },
+      "gauges": [
+        {
+          "label": "HULL PRESSURE",
+          "unit": "ATM",
+          "fromVal": 300,
+          "toVal": 360,
+          "minVal": 1,
+          "maxVal": 380,
+          "warnAt": 150,
+          "dangerAt": 320,
+          "from": 0,
+          "to": 0.95
+        }
+      ],
+      "callouts": [
+        {
+          "text": "CARBON FIBER DELAMINATION",
+          "pos": [
+            0,
+            2.35,
+            0
+          ],
+          "from": 0.35,
+          "to": 0.96,
+          "color": "#f59e0b"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.06,
+          "type": "pop",
+          "volume": 0.5
+        },
+        {
+          "at": 0.45,
+          "type": "metallic_clink",
+          "volume": 0.65
+        }
+      ],
+      "actions": [
+        {
+          "target": "sub.outerHull",
+          "anim": "opacity_to",
+          "from": 0.12,
+          "to": 0.45,
+          "fromOpacity": 1,
+          "toOpacity": 0.2
+        },
+        {
+          "target": "sub.carbonCore",
+          "anim": "heat_shift",
+          "from": 0.38,
+          "to": 0.95,
+          "toColor": "#f97316",
+          "emissiveColor": "#ef4444",
+          "emissiveFrom": 0,
+          "emissiveTo": 1.8
+        },
+        {
+          "target": "sub",
+          "anim": "vibrate",
+          "from": 0.5,
+          "to": 1,
+          "strength": 0.03,
+          "freq": 55,
+          "ramp": true
+        }
+      ]
+    },
+    {
+      "id": "hydrostatic_crush",
+      "duration": 4.6,
+      "stepBadge": "STEP 2/3 • 380 ATM CRUSH",
+      "narration": "At three hundred eighty atmospheres, crushing water pressure attacks the weakened cylinder from every direction simultaneously.",
+      "narration_en": "At three hundred eighty atmospheres, crushing water pressure attacks the weakened cylinder from every direction simultaneously.",
+      "narration_id": "Pada tiga ratus delapan puluh atmosfer, tekanan air menghimpit silinder yang melemah itu dari segala arah sekaligus.",
+      "show": [
+        "crush_arrows"
+      ],
+      "camera": {
+        "pos": [
+          4.6,
+          3.4,
+          4.8
+        ],
+        "target": [
+          0,
+          1.55,
+          0
+        ],
+        "ps1Pos": [
+          2.2,
+          2.1,
+          3.5
+        ],
+        "ps1Target": [
+          0,
+          1.55,
+          0
+        ],
+        "zoom": 1.18,
+        "move": "orbit-right"
+      },
+      "gauges": [
+        {
+          "label": "HULL PRESSURE",
+          "unit": "ATM",
+          "fromVal": 360,
+          "toVal": 380,
+          "minVal": 1,
+          "maxVal": 380,
+          "warnAt": 150,
+          "dangerAt": 320,
+          "from": 0,
+          "to": 0.9
+        }
+      ],
+      "callouts": [
+        {
+          "text": "360° HYDROSTATIC FORCE",
+          "pos": [
+            0,
+            2.55,
+            0
+          ],
+          "from": 0.15,
+          "to": 0.95,
+          "color": "#ef4444"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.08,
+          "type": "tension_drone",
+          "volume": 0.65
+        },
+        {
+          "at": 0.55,
+          "type": "metallic_clink",
+          "volume": 0.75
+        }
+      ],
+      "actions": [
+        {
+          "target": "crush_arrows",
+          "anim": "flow",
+          "from": 0.05,
+          "to": 1,
+          "intensityFrom": 0.4,
+          "intensityTo": 1.2,
+          "speed": 2.1
+        },
+        {
+          "target": "sub.carbonCore",
+          "anim": "heat_shift",
+          "from": 0,
+          "to": 0.9,
+          "toColor": "#ef4444",
+          "emissiveColor": "#ff2200",
+          "emissiveFrom": 1.6,
+          "emissiveTo": 3.2
+        },
+        {
+          "target": "sub.outerHull",
+          "anim": "opacity_to",
+          "from": 0,
+          "to": 0.3,
+          "fromOpacity": 0.2,
+          "toOpacity": 0.32
+        },
+        {
+          "target": "sub",
+          "anim": "squash",
+          "from": 0.3,
+          "to": 0.95,
+          "fromScaleVec": [
+            1,
+            1,
+            1
+          ],
+          "toScaleVec": [
+            0.95,
+            0.84,
+            0.84
+          ],
+          "ease": "inCubic"
+        },
+        {
+          "target": "sub",
+          "anim": "vibrate",
+          "from": 0,
+          "to": 1,
+          "strength": 0.06,
+          "freq": 85,
+          "ramp": true
+        }
+      ]
+    },
+    {
+      "id": "implosion",
+      "duration": 4.4,
+      "stepBadge": "STEP 3/3 • 20ms COLLAPSE",
+      "narration": "The instant a single fracture buckles, the entire hull caves violently inward faster than the human brain can register pain.",
+      "narration_en": "The instant a single fracture buckles, the entire hull caves violently inward faster than the human brain can register pain.",
+      "narration_id": "Begitu satu titik retak menekuk, seluruh lambung remuk ke dalam lebih cepat dari kemampuan otak merasakan sakit.",
+      "hide": [
+        "crush_arrows"
+      ],
+      "show": [
+        "wave",
+        "debris",
+        "bubbles"
+      ],
+      "camera": {
+        "pos": [
+          4.2,
+          3,
+          4.5
+        ],
+        "target": [
+          0,
+          1.55,
+          0
+        ],
+        "ps1Pos": [
+          2.1,
+          1.9,
+          3.3
+        ],
+        "ps1Target": [
+          0,
+          1.55,
+          0
+        ],
+        "zoom": 1.24,
+        "move": "pan-right"
+      },
+      "gauges": [
+        {
+          "label": "COLLAPSE TIME",
+          "unit": "ms",
+          "fromVal": 0,
+          "toVal": 20,
+          "minVal": 0,
+          "maxVal": 20,
+          "warnAt": 5,
+          "dangerAt": 12,
+          "from": 0.1,
+          "to": 0.55
+        }
+      ],
+      "callouts": [
+        {
+          "text": "CATASTROPHIC IMPLOSION",
+          "pos": [
+            0,
+            2.45,
+            0
+          ],
+          "from": 0.16,
+          "to": 0.95,
+          "color": "#38e8ff"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.12,
+          "type": "impact",
+          "volume": 0.95
+        },
+        {
+          "at": 0.16,
+          "type": "blue_flash",
+          "volume": 0.6
+        }
+      ],
+      "actions": [
+        {
+          "target": "sub.outerHull",
+          "anim": "opacity_to",
+          "from": 0,
+          "to": 0.1,
+          "fromOpacity": 0.32,
+          "toOpacity": 1
+        },
+        {
+          "target": "sub",
+          "anim": "squash",
+          "from": 0.1,
+          "to": 0.28,
+          "fromScaleVec": [
+            0.95,
+            0.84,
+            0.84
+          ],
+          "toScaleVec": [
+            0.58,
+            0.34,
+            0.34
+          ],
+          "ease": "outExpo"
+        },
+        {
+          "target": "wave",
+          "anim": "pulse",
+          "from": 0.12,
+          "to": 0.85
+        },
+        {
+          "target": "debris",
+          "anim": "burst",
+          "from": 0.12,
+          "to": 0.9
+        },
+        {
+          "target": "bubbles",
+          "anim": "flow",
+          "from": 0.14,
+          "to": 1,
+          "intensityFrom": 1.2,
+          "intensityTo": 0.6,
+          "speed": 1.5
+        },
+        {
+          "anim": "shake",
+          "from": 0.12,
+          "to": 0.55,
+          "strength": 0.35
+        },
+        {
+          "anim": "flash",
+          "from": 0.12,
+          "to": 0.35,
+          "strength": 0.55,
+          "color": "#67e8f9"
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "duration": 4.2,
+      "narration": "In twenty milliseconds, trapped air superheats like a diesel engine before the cold ocean instantly swallows the wreckage.",
+      "narration_en": "In twenty milliseconds, trapped air superheats like a diesel engine before the cold ocean instantly swallows the wreckage.",
+      "narration_id": "Dalam dua puluh milidetik, udara terperangkap memanas ekstrem sebelum lautan dingin langsung menelan reruntuhannya.",
+      "hide": [
+        "wave",
+        "debris"
+      ],
+      "show": [
+        "bubbles"
+      ],
+      "camera": {
+        "pos": [
+          6,
+          4.4,
+          6.2
+        ],
+        "target": [
+          0,
+          0.9,
+          0
+        ],
+        "ps1Pos": [
+          3.2,
+          2.6,
+          5
+        ],
+        "ps1Target": [
+          0,
+          0.9,
+          0
+        ],
+        "zoom": 0.88,
+        "move": "slow-zoom-out"
+      },
+      "callouts": [
+        {
+          "text": "IMPLODED IN 0.02 SECONDS",
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "from": 0.2,
+          "to": 0.96,
+          "color": "#38bdf8"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.1,
+          "type": "tension_drone",
+          "volume": 0.45
+        }
+      ],
+      "actions": [
+        {
+          "target": "sub",
+          "anim": "move_to",
+          "from": 0,
+          "to": 0.85,
+          "fromPos": [
+            0,
+            1.55,
+            0
+          ],
+          "toPos": [
+            0,
+            0.38,
+            0
+          ],
+          "ease": "outCubic"
+        },
+        {
+          "target": "sub",
+          "anim": "rotate_to",
+          "from": 0,
+          "to": 0.85,
+          "fromRot": [
+            0,
+            0,
+            0
+          ],
+          "toRot": [
+            0.3,
+            0.4,
+            -0.45
+          ],
+          "ease": "outCubic"
+        },
+        {
+          "target": "bubbles",
+          "anim": "flow",
+          "from": 0,
+          "to": 1,
+          "intensityFrom": 0.5,
+          "intensityTo": 0.15,
+          "speed": 0.9
+        }
+      ]
+    }
+  ]
+}

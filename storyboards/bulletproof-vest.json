@@ -112,6 +112,7 @@
       "duration": 4.4,
       "narration": "Pernahkah kamu bertanya, bagaimana rompi tipis ini bisa menghentikan peluru secepat suara?",
       "narration_en": "Ever wondered how a thin fabric vest can stop a speeding bullet?",
+      "gauges": [{ "label": "BULLET SPEED", "unit": "m/s", "fromVal": 0, "toVal": 380, "minVal": 0, "maxVal": 400, "warnAt": 200, "dangerAt": 320, "from": 0.5, "to": 0.85 }],
       "camera": {
         "pos": [6.4, 5.4, 6.8],
         "target": [-0.05, 1.1, 0],
@@ -149,8 +150,10 @@
     {
       "id": "bullet_speed",
       "duration": 4.2,
+      "verdict": { "type": "myth", "text": "RIGID METAL ARMOR PLATE", "from": 0.08, "to": 0.85 },
+      "gauges": [{ "label": "BULLET SPEED", "unit": "m/s", "fromVal": 380, "toVal": 380, "minVal": 0, "maxVal": 400, "warnAt": 200, "dangerAt": 320 }],
       "narration": "Saat peluru sembilan milimeter ditembakkan, kecepatannya menembus hampir empat ratus meter per detik.",
-      "narration_en": "When a nine-millimeter bullet fires, it rockets forward at nearly four hundred meters per second.",
+      "narration_en": "Many assume soft vests act like rigid armor, even as a 9mm bullet rockets in at nearly four hundred meters per second.",
       "camera": {
         "pos": [2.4, 2.5, 4.8],
         "target": [0.9, 1.45, 0],
@@ -183,6 +186,9 @@
     {
       "id": "kevlar_cutaway",
       "duration": 5.0,
+      "stepBadge": "STEP 1/2 • ARAMID NET CATCH",
+      "verdict": { "type": "reality", "text": "FLEXIBLE WOVEN KEVLAR NET", "from": 0.04, "to": 0.36 },
+      "gauges": [{ "label": "BULLET SPEED", "unit": "m/s", "fromVal": 380, "toVal": 85, "minVal": 0, "maxVal": 400, "warnAt": 200, "dangerAt": 320, "from": 0.32, "to": 0.92 }],
       "narration": "Begitu menghantam rompi, peluru menabrak puluhan lapis serat Kevlar yang dianyam rapat seperti jaring baja.",
       "narration_en": "The moment it hits, the bullet slams into dozens of tightly woven Kevlar fibers acting like a super-strong net.",
       "hide": ["shooter", "pistol", "dummy"],
@@ -237,6 +243,8 @@
     {
       "id": "energy_dispersion",
       "duration": 5.0,
+      "stepBadge": "STEP 2/2 • MUSHROOM & DISPERSE",
+      "gauges": [{ "label": "BULLET SPEED", "unit": "m/s", "fromVal": 85, "toVal": 0, "minVal": 0, "maxVal": 400, "warnAt": 200, "dangerAt": 320, "from": 0.05, "to": 0.75 }],
       "narration": "Jaring serat ini menangkap ujung peluru, memipihkannya, lalu menyebarkan energi benturan ke seluruh permukaan rompi.",
       "narration_en": "These fibers catch the bullet, flatten its nose, and spread the kinetic energy across the entire vest.",
       "show": ["kevlar", "bullet", "arrow_up", "arrow_down", "arrow_front", "arrow_back"],

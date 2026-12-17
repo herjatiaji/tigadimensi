@@ -11,6 +11,7 @@ import {
   buildOfflineCuriosityStoryboard,
   buildSurgicalPatchPrompt,
   callLLM,
+  generateTwoStageStoryboard,
 } from './promptEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -121,12 +122,18 @@ app.post('/api/generate', async (req, res) => {
     if (provider === 'offline') {
       storyboard = buildOfflineCuriosityStoryboard({ topic, style, language });
     } else {
-      const system = buildDirectorSystemPrompt({ style, language });
-      const user = `Topic: "${topic.trim()}"\nCreate a viral 5-beat 3D explainer storyboard JSON in ${language === 'en' ? 'English' : 'Bahasa Indonesia'} using style "${style}".`;
-      const llmRes = await callLLM({ provider, model, apiKey, baseUrl, system, user });
-      storyboard = llmRes.json;
-      usage = llmRes.usage;
-      usedProvider = llmRes.provider;
+      const twoStage = await generateTwoStageStoryboard({
+        topic: topic.trim(),
+        style,
+        language,
+        provider,
+        model,
+        apiKey,
+        baseUrl,
+      });
+      storyboard = twoStage.storyboard;
+      usage = twoStage.usage;
+      usedProvider = twoStage.provider;
     }
 
     // Ensure valid slug ID & defaults

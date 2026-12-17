@@ -11,9 +11,9 @@ Switch live between **two signature low-poly art styles** using the exact same c
 
 ## Visual Showcase
 
-| Ballistics Range (Blocky Iso) | Kevlar Cutaway + HDR Bloom | 1946 Physics Bunker (Clean PS1) | Electronics Lab (`compound` 3D) | Deep Ocean Abyss (`deep_ocean`) |
+| X-Ray Cutaway (`opacity_to` + Sub-Parts) | Thermal Runaway & `fire_jet` Torch | Deep-Ocean `implode_arrows` (380 ATM) | Kevlar Weave + Speed Telemetry | 1946 Physics Bunker (Clean PS1) |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Ballistics Range](docs/demo-blocky-isometric.png) | ![Kevlar Weave Cutaway](docs/demo-kevlar-cutaway.png) | ![Demon Core Clean PS1](docs/demo-ps1-demon-core.png) | ![Electronics Lab Workbench](docs/demo-ai-compound.png) | ![Deep Ocean Abyss](docs/demo-deep-ocean.png) |
+| ![Battery X-Ray Cutaway](docs/demo-xray-cutaway.png) | ![Pressurized Gas Torch](docs/demo-ai-compound.png) | ![Deep Ocean Implosion](docs/demo-deep-ocean.png) | ![Kevlar Weave Cutaway](docs/demo-kevlar-cutaway.png) | ![Demon Core Clean PS1](docs/demo-ps1-demon-core.png) |
 
 ---
 
@@ -21,14 +21,20 @@ Switch live between **two signature low-poly art styles** using the exact same c
 
 - **Dual 3D Art Styles in One Click:** Instantly toggle any storyboard between `Blocky Isometric` and `PS1 VHS` (with optional `Clean PS1` ↔ `VHS OSD` toggle), backed by **HDR HalfFloat rendering, ACES Filmic tone mapping, sRGB gamma correction, and procedural PMREM Studio IBL reflections**.
 - **6 Built-In Contextual 3D Environments:** Every video automatically sets a grounded, full-world environment matched to the topic (never a blank void) — `ballistics_range`, `lab_room`, `electronics_lab`, `deep_ocean`, `woodland_diorama`, and `urban_street` — paired with 6 atmospheric lighting moods (`golden-hour`, `workshop`, `daylight`, `bunker`, `deep-sea`, `night-street`).
-- **Ultra Token-Efficient JSON Scene DSL (~3.6×–8× fewer tokens than raw Three.js / Blender codegen):**
-  - Instead of asking an LLM to write 400+ lines of fragile Three.js or Blender Python (`bpy`) code per video, every 3D Short is defined by a compact declarative JSON storyboard (`~1,300–2,000` tokens total).
-  - Includes a **`compound`** entity builder so an LLM can assemble *any* custom low-poly topic object (lithium battery, submarine, organ, engine, rocket) from micro-beveled parts in a few JSON lines.
-- **Built-In Reverse-Engineered AI Director (`AI Gen` Tab):**
-  - **Curiosity-Loop 5-Beat Formula:** `Hook (in media res) → Misconception → "But" Twist + Dip-to-Black → Macro Cutaway → Payoff`.
-  - **Multi-Provider Support:** Works with **Offline Compound Synth (0 tokens)**, **Local Ollama (free)**, **Google Gemini API**, **OpenAI-compatible APIs** (OpenRouter / Groq / LM Studio), or **Copy Compact Prompt (~770 tokens)** to use in any AI chat.
+- **Informative 3D Cutaway & Motion Vocabulary (v2.0):**
+  - **Named Sub-Part Addressing (`entity.partName`):** Lift lids, make outer shells translucent (`opacity_to`), tear internal membranes apart, and animate independent parts inside any `compound` 3D assembly.
+  - **Continuous Invisible-Force Streams (`flow_stream`):** Visualize electricity, heat, pressure, and fluids deterministically across 5 built-in 3D stream modes — `arc` (short-circuit sparks), `boil` (rising gas/liquid bubbles), `jet` (pressurized blowtorch flame), `implode_arrows` (360° crushing force vectors), and `linear` (directional flows).
+  - **Physical & Thermal Reactions:** `heat_shift` (smoothly shifts color & HDR emissive glow for overheating or structural stress), `squash` (non-uniform pouch swelling or inward hull collapse), `vibrate` (high-frequency pressure shudder), and `bob` (underwater/ambient float).
+  - **Live Telemetry & Infographic HUD:** Animated `gauges` (`25 → 720 °C`, `1 → 380 ATM`, `380 → 0 m/s`, `0.2 → 1000 rem` with blinking `CRITICAL` alerts), elastic `✗ MYTH` / `✓ REALITY` verdict stamps, and `STEP X/Y` mechanism pills.
+- **Ultra Token-Efficient JSON Scene DSL (~3×–8× fewer tokens than raw Three.js / Blender codegen):**
+  - Instead of asking an LLM to write 400+ lines of fragile Three.js or Blender Python (`bpy`) code per video, every 6–7 beat 3D explainer is defined by a compact declarative JSON storyboard (`~2,000–3,000` tokens total).
+  - Includes a **`compound`** entity builder so an LLM can assemble *any* multi-layered low-poly topic object (lithium battery, submarine, organ, engine, rocket) with individually addressable sub-parts in a few JSON lines.
+- **2-Stage AI Director Pipeline (`AI Gen` Tab):**
+  - **Stage 1 (Science & Story Architect):** Plans 6–7 causal beats with real scientific metrics, myth vs. reality contrasts, and exact internal layers to reveal.
+  - **Stage 2 (3D Cutaway & Motion Choreographer):** Translates the outline into a multi-action Scene DSL storyboard with named sub-parts, X-ray reveals, `flow_stream` physics, and synced gauges/SFX.
+  - **Multi-Provider Support:** Works with **Offline Compound Synth (0 tokens)**, **Local Ollama (free)**, **Google Gemini API**, **OpenAI-compatible APIs** (OpenRouter / Groq / LM Studio), or **Copy Compact Prompt (~900 tokens)** to use in any AI chat.
   - **Surgical Patch Mode + Undo Receipt:** Apply targeted revisions via minimal `{"ops":[...]}` patches (~20–250 tokens — saving ~80% tokens per edit) with 1-click **Undo**.
-  - **Zero-Token QA Gate & Token Meter:** Automatically audits hook strength, camera variety, SFX sync, easing polish, and entity targets before rendering.
+  - **Zero-Token QA Gate v2 & Token Meter:** Automatically audits sub-part dot-notation targets (`entity.partName`), animation density (`avgActionsPerBeat`), informative HUD richness (`gauges`, `verdict`, `stepBadge`), camera variety, and SFX sync before rendering.
 - **Bilingual Neural Voiceover & Procedural SFX:**
   - Free Microsoft Neural voices via Python **`edge-tts`** (Indonesian `id-ID-ArdiNeural` / `id-ID-GadisNeural` & English `en-US-ChristopherNeural` / `en-US-AndrewNeural` / `en-US-GuyNeural` / `en-US-AriaNeural`) with automatic disk caching and **word-level timestamps** driving dynamic kinetic subtitles.
   - Built-in deterministic **Web Audio SFX synthesizer** (`whoosh`, `pop`, `snap`, `gunshot`, `impact`, `metallic_clink`, `geiger`, `blue_flash`, `tension_drone`) mixed offline with optional VHS lo-fi tape EQ & hiss.
@@ -43,7 +49,7 @@ Switch live between **two signature low-poly art styles** using the exact same c
 | Approach | Tokens per New 30s Video | Tokens per Edit / Tweak | Syntax / Runtime Crash Risk |
 | :--- | :---: | :---: | :---: |
 | Raw Blender `bpy` / Three.js Codegen | ~5,500 – 15,000 | ~3,000 – 8,000 | High |
-| **Tigadimensi (Scene DSL JSON)** | **~1,300 – 2,000** | **~20 – 250 (Surgical Patch)** | **Zero (validated deterministic engine)** |
+| **Tigadimensi v2.0 (Cutaway Scene DSL)** | **~2,000 – 3,000** | **~20 – 250 (Surgical Patch)** | **Zero (validated deterministic engine)** |
 
 ---
 
@@ -87,9 +93,10 @@ Open **`http://localhost:5173`** in Chrome or Edge:
 
 ## Included Demo Storyboards
 
-1. **`storyboards/bulletproof-vest.json`** (*How a Bulletproof Vest Works*) — Showcases **Blocky Isometric** style with an interactive deforming 3D Kevlar aramid weave cutaway, bullet flattening, kinetic energy heatwaves, and 3D force arrows.
-2. **`storyboards/demon-core.json`** (*The Demon Core Incident (1946)*) — Showcases **Retro PS1 / VHS** style inside a 1946 Los Alamos bunker with swinging lamp, articulated scientist, slipping flathead screwdriver, slamming beryllium hemisphere, Geiger counter, and supercritical Cherenkov blue flash.
-3. **`storyboards/punctured-lithium-battery.json`** (*Punctured Lithium Battery*) — Generated via the built-in **`compound`** procedural 3D entity synth (lithium battery pouch + piercing nail + thermal runaway chain reaction).
+1. **`storyboards/punctured-lithium-battery.json`** (*Punctured Lithium Battery*) — 7-beat X-ray cutaway explainer inside an electronics lab workbench: lifts `battery.topLid`, fades `battery.outerShell` translucent to expose `cathode (+)`, `20 µm separator`, and `anode (-)`, tears the separator with a steel nail, fires `arc` sparks + `boil` gas + `heat_shift` runaway (`25 → 720 °C`), swells the pouch (`squash`), and erupts a `fire_jet` blowtorch.
+2. **`storyboards/titan-submarine-implosion.json`** (*Titan Submarine Implosion*) — 6-beat deep-ocean explainer (`deep_ocean` world): X-ray reveals stressed `carbonCore` inside `sub.outerHull`, surrounds it with 360° inward `implode_arrows` (`1 → 380 ATM CRITICAL`), and triggers a 20ms catastrophic `squash` collapse with shockwave and rising bubbles.
+3. **`storyboards/bulletproof-vest.json`** (*How a Bulletproof Vest Works*) — Showcases **Blocky Isometric** style on a full ballistics range with an interactive deforming 3D Kevlar aramid weave cutaway, `✗ MYTH / ✓ REALITY` verdict stamps, `BULLET SPEED 380 → 0 m/s` telemetry gauge, bullet flattening, and kinetic energy dispersion arrows.
+4. **`storyboards/demon-core.json`** (*The Demon Core Incident (1946)*) — Showcases **Retro PS1 / VHS** style inside a 1946 Los Alamos bunker with swinging lamp, articulated scientist, slipping flathead screwdriver, slamming beryllium hemisphere, Geiger counter, `RADIATION 0.2 → 1000 rem` gauge, and supercritical Cherenkov blue flash with `arc` discharges.
 
 ---
 

@@ -1179,16 +1179,20 @@ function buildPrimitive(type, props, makeMat) {
 function buildCompound(props, makeMat) {
   const group = new THREE.Group();
   const parts = Array.isArray(props.parts) ? props.parts : [];
-  for (const p of parts) {
+  const partsMap = new Map();
+
+  parts.forEach((p, idx) => {
     const size = Array.isArray(p.size) ? p.size : [0.5, 0.5, 0.5];
     const shape = p.shape || 'box';
+    const baseOpacity = p.opacity ?? 1;
+    const baseTransparent = Boolean(p.transparent) || baseOpacity < 0.99;
     const mat = makeMat(p.color || '#94a3b8', {
-      roughness: p.roughness ?? 0.58,
-      metalness: p.metalness ?? 0.12,
+      roughness: p.roughness ?? 0.56,
+      metalness: p.metalness ?? 0.14,
       emissive: p.emissive || '#000000',
       emissiveIntensity: p.emissiveIntensity ?? 0,
-      transparent: Boolean(p.transparent),
-      opacity: p.opacity ?? 1,
+      transparent: baseTransparent,
+      opacity: baseOpacity,
       flatShading: shape !== 'box',
     });
 
@@ -1204,11 +1208,317 @@ function buildCompound(props, makeMat) {
     }
 
     const mesh = new THREE.Mesh(geo, mat);
-    if (Array.isArray(p.pos)) mesh.position.set(p.pos[0] || 0, p.pos[1] || 0, p.pos[2] || 0);
-    if (Array.isArray(p.rot)) mesh.rotation.set(p.rot[0] || 0, p.rot[1] || 0, p.rot[2] || 0);
+    const bPos = Array.isArray(p.pos) ? [p.pos[0] || 0, p.pos[1] || 0, p.pos[2] || 0] : [0, 0, 0];
+    const bRot = Array.isArray(p.rot) ? [p.rot[0] || 0, p.rot[1] || 0, p.rot[2] || 0] : [0, 0, 0];
+    const bScale = Array.isArray(p.scale)
+      ? [p.scale[0] ?? 1, p.scale[1] ?? 1, p.scale[2] ?? 1]
+      : [p.scale ?? 1, p.scale ?? 1, p.scale ?? 1];
+
+    mesh.position.set(bPos[0], bPos[1], bPos[2]);
+    mesh.rotation.set(bRot[0], bRot[1], bRot[2]);
+    mesh.scale.set(bScale[0], bScale[1], bScale[2]);
+    const bVis = p.visible !== false;
+    mesh.visible = bVis;
     group.add(mesh);
+
+    const name = p.name || `part_${idx}`;
+    partsMap.set(name, {
+      name,
+      mesh,
+      mat,
+      basePos: bPos,
+      baseRot: bRot,
+      baseScale: bScale,
+      baseColor: mat.color.clone(),
+      baseEmissive: mat.emissive.clone(),
+      baseEmissiveIntensity: mat.emissiveIntensity,
+      baseOpacity,
+      baseTransparent,
+      baseVisible: bVis,
+      baseCastShadow: true,
+      renderedTransparent: baseTransparent,
+    });
+  });
+
+  addShadows(group, true, true);
+
+  function resetParts() {
+    for (const part of partsMap.values()) {
+      part.mesh.position.set(part.basePos[0], part.basePos[1], part.basePos[2]);
+      part.mesh.rotation.set(part.baseRot[0], part.baseRot[1], part.baseRot[2]);
+      part.mesh.scale.set(part.baseScale[0], part.baseScale[1], part.baseScale[2]);
+      part.mesh.visible = part.baseVisible;
+      part.mesh.renderOrder = 0;
+      part.mesh.castShadow = part.baseCastShadow;
+      part.mat.color.copy(part.baseColor);
+      part.mat.emissive.copy(part.baseEmissive);
+      part.mat.emissiveIntensity = part.baseEmissiveIntensity;
+      part.mat.opacity = part.baseOpacity;
+      part.mat.transparent = part.baseTransparent;
+      part.mat.depthWrite = part.baseOpacity > 0.72;
+    }
   }
-  return { group: addShadows(group, true, true) };
+
+  function syncParts() {
+    for (const part of partsMap.values()) {
+      if (part.mat.transparent !== part.renderedTransparent) {
+        part.renderedTransparent = part.mat.transparent;
+        part.mat.needsUpdate = true;
+      }
+    }
+  }
+
+  return { group, partsMap, resetParts, syncParts };
+}
+
+// ============================================================
+// 10. FLOW STREAM (Continuous 3D Invisible-Force Visualizer!)
+//     Modes: "arc" | "boil" | "jet" | "implode_arrows" | "linear"
+// ============================================================
+function buildFlowStream(props, makeMat) {
+  const group = new THREE.Group();
+  const mode = props.mode || 'linear';
+  const count = props.count || (mode === 'implode_arrows' ? 12 : mode === 'jet' ? 36 : 26);
+  const rng = createRng(props.seed || 2026);
+  const items = [];
+  const mainColor = new THREE.Color(
+    props.color ||
+      (mode === 'arc'
+        ? '#67e8f9'
+        : mode === 'jet'
+          ? '#ff7b00'
+          : mode === 'boil'
+            ? '#fbbf24'
+            : mode === 'implode_arrows'
+              ? '#ef4444'
+              : '#38bdf8')
+  );
+
+  if (mode === 'implode_arrows') {
+    const rad = props.radius ?? 2.3;
+    for (let i = 0; i < count; i++) {
+      const aGroup = new THREE.Group();
+      const mat = makeMat(mainColor, {
+        emissive: mainColor,
+        emissiveIntensity: 2.0,
+        transparent: true,
+        opacity: 0.9,
+      });
+      const shaft = new THREE.Mesh(bevelBox(0.09, 0.55, 0.09, 0.018), mat);
+      shaft.position.y = 0.28;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 4), mat);
+      head.rotation.x = Math.PI;
+      head.position.y = -0.1;
+      aGroup.add(shaft, head);
+
+      // Arrange evenly in 3D ring + upper/lower hemisphere directions pointing INWARD
+      const ringAngle = (i / count) * Math.PI * 2;
+      const elev = (i % 3 === 0 ? 0.55 : i % 3 === 1 ? -0.35 : 0.12);
+      const dir = new THREE.Vector3(
+        Math.cos(ringAngle) * Math.cos(elev),
+        Math.sin(elev),
+        Math.sin(ringAngle) * Math.cos(elev)
+      ).normalize();
+      aGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      group.add(aGroup);
+      items.push({ mesh: aGroup, mat, dir, radius: rad, phase: (i / count) % 1 });
+    }
+  } else if (mode === 'jet') {
+    const height = props.height ?? 3.4;
+    const spread = props.spread ?? 0.58;
+    const coreCol = new THREE.Color('#fff7cc');
+    const midCol = new THREE.Color(props.color || '#ff6b00');
+    const tipCol = new THREE.Color('#334155');
+    const geo = bevelBox(0.16, 0.2, 0.16, 0.035);
+    for (let i = 0; i < count; i++) {
+      const mat = makeMat(midCol, { emissive: midCol, emissiveIntensity: 2.8, transparent: true, opacity: 0.9 });
+      const m = new THREE.Mesh(geo, mat);
+      group.add(m);
+      items.push({
+        mesh: m,
+        mat,
+        phase: rng(),
+        ang: rng() * Math.PI * 2,
+        radFactor: 0.25 + rng() * 0.85,
+        spin: (rng() - 0.5) * 10,
+        height,
+        spread,
+        coreCol,
+        midCol,
+        tipCol,
+      });
+    }
+  } else if (mode === 'arc') {
+    const span = props.span ?? 1.25;
+    const geo = bevelBox(0.05, 0.34, 0.05, 0.01);
+    for (let i = 0; i < count; i++) {
+      const mat = makeMat(mainColor, { emissive: '#a5f3fc', emissiveIntensity: 3.8, transparent: true, opacity: 0.95 });
+      const m = new THREE.Mesh(geo, mat);
+      group.add(m);
+      items.push({
+        mesh: m,
+        mat,
+        seed: i * 17.31 + rng() * 10,
+        span,
+        baseX: (rng() - 0.5) * span,
+        baseY: (rng() - 0.5) * 0.25,
+        baseZ: (rng() - 0.5) * span,
+      });
+    }
+  } else if (mode === 'boil') {
+    const span = props.span ?? 1.2;
+    const height = props.height ?? 0.95;
+    const geo = new THREE.IcosahedronGeometry(0.09, 1);
+    for (let i = 0; i < count; i++) {
+      const mat = makeMat(mainColor, { emissive: mainColor, emissiveIntensity: 2.0, transparent: true, opacity: 0.85, flatShading: true });
+      const m = new THREE.Mesh(geo, mat);
+      group.add(m);
+      items.push({
+        mesh: m,
+        mat,
+        phase: rng(),
+        x: (rng() - 0.5) * span,
+        z: (rng() - 0.5) * span,
+        wobble: rng() * Math.PI * 2,
+        height,
+        size: 0.55 + rng() * 0.9,
+      });
+    }
+  } else {
+    // Linear directional particle stream (electrons / blood / air / ions)
+    const from = props.from || [-1.2, 0, 0];
+    const to = props.to || [1.2, 0, 0];
+    const spread = props.spread ?? 0.28;
+    const geo = bevelBox(0.11, 0.11, 0.11, 0.025);
+    for (let i = 0; i < count; i++) {
+      const mat = makeMat(mainColor, { emissive: mainColor, emissiveIntensity: 2.5, transparent: true, opacity: 0.92 });
+      const m = new THREE.Mesh(geo, mat);
+      group.add(m);
+      items.push({
+        mesh: m,
+        mat,
+        phase: i / count,
+        ox: (rng() - 0.5) * spread,
+        oy: (rng() - 0.5) * spread,
+        oz: (rng() - 0.5) * spread,
+        from,
+        to,
+      });
+    }
+  }
+
+  group.visible = false;
+
+  return {
+    group,
+    setFlow({ intensity = 0, t = 0, speed = 1.6, color = null }) {
+      const inten = clamp(intensity, 0, 1.5);
+      if (inten <= 0.01) {
+        group.visible = false;
+        return;
+      }
+      group.visible = true;
+      const overrideCol = color ? new THREE.Color(color) : null;
+
+      if (mode === 'implode_arrows') {
+        for (const it of items) {
+          const p = (t * speed * 0.85 + it.phase) % 1;
+          const dist = lerp(it.radius, it.radius * 0.34, p);
+          it.mesh.position.copy(it.dir).multiplyScalar(dist);
+          it.mesh.scale.setScalar(lerp(0.65, 1.15, Math.sin(p * Math.PI)) * clamp(inten, 0.3, 1.2));
+          it.mat.opacity = Math.sin(p * Math.PI) * clamp(inten, 0, 1);
+          if (overrideCol) {
+            it.mat.color.copy(overrideCol);
+            it.mat.emissive.copy(overrideCol);
+          }
+        }
+      } else if (mode === 'jet') {
+        for (const it of items) {
+          const p = (t * speed * 1.15 + it.phase) % 1;
+          const r = p * it.spread * it.radFactor * inten;
+          const y = p * it.height * inten;
+          it.mesh.position.set(
+            Math.cos(it.ang + t * 2.5) * r,
+            y,
+            Math.sin(it.ang + t * 2.5) * r
+          );
+          it.mesh.rotation.set(t * it.spin, t * it.spin * 0.7, p * 4);
+          const s = lerp(0.55, 2.1, p) * clamp(inten, 0.3, 1.3);
+          it.mesh.scale.setScalar(s);
+          // White-hot core -> blazing orange -> dark rising smoke
+          if (p < 0.32) {
+            it.mat.color.copy(it.coreCol).lerp(it.midCol, p / 0.32);
+            it.mat.emissive.copy(it.coreCol).lerp(it.midCol, p / 0.32);
+            it.mat.emissiveIntensity = 3.5 * inten;
+          } else {
+            const k = (p - 0.32) / 0.68;
+            it.mat.color.copy(it.midCol).lerp(it.tipCol, k);
+            it.mat.emissive.copy(it.midCol).lerp(new THREE.Color('#111111'), k);
+            it.mat.emissiveIntensity = lerp(2.8, 0.1, k) * inten;
+          }
+          it.mat.opacity = clamp((1 - p * 0.85) * inten, 0, 0.95);
+        }
+      } else if (mode === 'arc') {
+        // Stepped crisp electric crackle at 14Hz
+        const tick = Math.floor(t * speed * 14);
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const h1 = Math.sin(tick * 12.9898 + it.seed) * 43758.5453;
+          const r1 = h1 - Math.floor(h1);
+          const h2 = Math.sin(tick * 78.233 + it.seed * 2.1) * 43758.5453;
+          const r2 = h2 - Math.floor(h2);
+          const active = r1 < clamp(inten * 0.88, 0.15, 0.98);
+          it.mesh.visible = active;
+          if (active) {
+            it.mesh.position.set(
+              (r1 - 0.5) * it.span,
+              (r2 - 0.5) * 0.32,
+              (Math.sin(r1 * 21.7 + i) * 0.5) * it.span
+            );
+            it.mesh.rotation.set(r1 * Math.PI, r2 * Math.PI, (r1 + r2) * Math.PI);
+            it.mesh.scale.set(1, 0.7 + r2 * 1.6, 1);
+            it.mat.emissiveIntensity = 3.5 * inten;
+            if (overrideCol) {
+              it.mat.color.copy(overrideCol);
+              it.mat.emissive.copy(overrideCol);
+            }
+          }
+        }
+      } else if (mode === 'boil') {
+        for (const it of items) {
+          const p = (t * speed * 0.9 + it.phase) % 1;
+          it.mesh.position.set(
+            it.x + Math.sin(t * 5 + it.wobble) * 0.08,
+            p * it.height,
+            it.z + Math.cos(t * 4.5 + it.wobble) * 0.08
+          );
+          const s = it.size * Math.sin(p * Math.PI) * (0.6 + inten * 0.85);
+          it.mesh.scale.setScalar(Math.max(0.01, s));
+          it.mat.opacity = Math.sin(p * Math.PI) * 0.85 * clamp(inten, 0, 1);
+          if (overrideCol) {
+            it.mat.color.copy(overrideCol);
+            it.mat.emissive.copy(overrideCol);
+          }
+        }
+      } else {
+        for (const it of items) {
+          const p = (t * speed * 0.9 + it.phase) % 1;
+          it.mesh.position.set(
+            lerp(it.from[0], it.to[0], p) + it.ox,
+            lerp(it.from[1], it.to[1], p) + it.oy + Math.sin(p * Math.PI * 2 + it.phase * 6) * 0.06,
+            lerp(it.from[2], it.to[2], p) + it.oz
+          );
+          it.mesh.rotation.set(t * 4, t * 3, 0);
+          it.mesh.scale.setScalar(Math.sin(p * Math.PI) * 1.15 * clamp(inten, 0.3, 1.3));
+          it.mat.opacity = Math.sin(p * Math.PI) * clamp(inten, 0, 1);
+          if (overrideCol) {
+            it.mat.color.copy(overrideCol);
+            it.mat.emissive.copy(overrideCol);
+          }
+        }
+      }
+    },
+  };
 }
 
 function buildGlbModel(props, ps1Uniforms) {
@@ -1289,6 +1599,9 @@ export function createEntity(spec, makeMat, ps1Uniforms) {
       break;
     case 'particles':
       built = buildParticles(props, makeMat);
+      break;
+    case 'flow_stream':
+      built = buildFlowStream(props, makeMat);
       break;
     case 'compound':
       built = buildCompound(props, makeMat);

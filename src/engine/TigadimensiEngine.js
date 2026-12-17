@@ -438,6 +438,8 @@ export class TigadimensiEngine {
       ent.group.rotation.set(ent.baseRot[0], ent.baseRot[1], ent.baseRot[2]);
       ent.group.scale.set(ent.baseScale[0], ent.baseScale[1], ent.baseScale[2]);
       ent.group.visible = ent.initialVisible;
+      if (ent.resetParts) ent.resetParts();
+      if (ent.setFlow) ent.setFlow({ intensity: 0, t: 0 });
       if (ent.setPose) ent.setPose('idle', 0, 1);
       if (ent.setMuzzleFlash) ent.setMuzzleFlash(0);
       if (ent.setBulletState) ent.setBulletState({ spin: 0, flatten: 0, trail: 0 });
@@ -449,7 +451,36 @@ export class TigadimensiEngine {
     }
   }
 
-  applyAction(action, localNorm, globalTime, fxState) {
+  /**
+   * Resolves either a top-level entity ("battery") or a named compound sub-part ("battery.topLid").
+   */
+  resolveTarget(targetPath) {
+    if (!targetPath) return null;
+    if (targetPath.includes('.')) {
+      const [entId, partName] = targetPath.split('.');
+      const ent = this.entities.get(entId);
+      const part = ent?.partsMap?.get(partName);
+      if (!part) return null;
+      return {
+        isPart: true,
+        ent,
+        part,
+        obj: part.mesh,
+        baseScale: part.baseScale,
+      };
+    }
+    const ent = this.entities.get(targetPath);
+    if (!ent) return null;
+    return {
+      isPart: false,
+      ent,
+      part: null,
+      obj: ent.group,
+      baseScale: ent.baseScale,
+    };
+  }
+
+  applyAction(action, localNorm, globalTime, fxState, isCurrent = true) {
     // localNorm = normalized [0..1] progress through this scene
     const from = action.from ?? 0;
     const to = action.to ?? 1;
@@ -457,26 +488,29 @@ export class TigadimensiEngine {
 
     const rawP = to > from ? clamp((localNorm - from) / (to - from), 0, 1) : 1;
     const p = applyEasing(action.ease || 'outCubic', rawP);
-    const ent = action.target ? this.entities.get(action.target) : null;
+    const resolved = this.resolveTarget(action.target);
+    const obj = resolved?.obj || null;
+    const ent = resolved?.ent || null;
+    const part = resolved?.part || null;
 
     switch (action.anim) {
       case 'show':
-        if (ent) ent.group.visible = true;
+        if (obj) obj.visible = true;
         break;
       case 'hide':
-        if (ent) ent.group.visible = false;
+        if (obj) obj.visible = false;
         break;
       case 'pop_in':
-        if (ent) {
-          ent.group.visible = true;
+        if (obj && resolved) {
+          obj.visible = true;
           const s = applyEasing('outBack', rawP);
-          ent.group.scale.set(ent.baseScale[0] * s, ent.baseScale[1] * s, ent.baseScale[2] * s);
+          obj.scale.set(resolved.baseScale[0] * s, resolved.baseScale[1] * s, resolved.baseScale[2] * s);
         }
         break;
       case 'move_to':
-        if (ent && action.toPos) {
-          const fromPos = action.fromPos || [ent.group.position.x, ent.group.position.y, ent.group.position.z];
-          ent.group.position.set(
+        if (obj && action.toPos) {
+          const fromPos = action.fromPos || [obj.position.x, obj.position.y, obj.position.z];
+          obj.position.set(
             lerp(fromPos[0], action.toPos[0], p),
             lerp(fromPos[1], action.toPos[1], p),
             lerp(fromPos[2], action.toPos[2], p)
@@ -484,9 +518,9 @@ export class TigadimensiEngine {
         }
         break;
       case 'rotate_to':
-        if (ent && action.toRot) {
-          const fromRot = action.fromRot || [ent.group.rotation.x, ent.group.rotation.y, ent.group.rotation.z];
-          ent.group.rotation.set(
+        if (obj && action.toRot) {
+          const fromRot = action.fromRot || [obj.rotation.x, obj.rotation.y, obj.rotation.z];
+          obj.rotation.set(
             lerp(fromRot[0], action.toRot[0], p),
             lerp(fromRot[1], action.toRot[1], p),
             lerp(fromRot[2], action.toRot[2], p)
@@ -494,10 +528,103 @@ export class TigadimensiEngine {
         }
         break;
       case 'scale_to':
-        if (ent && action.toScale !== undefined) {
-          const fromS = action.fromScale ?? ent.group.scale.x;
+        if (obj && action.toScale !== undefined) {
+          const fromS = action.fromScale ?? obj.scale.x;
           const s = lerp(fromS, action.toScale, p);
-          ent.group.scale.setScalar(s);
+          obj.scale.setScalar(s);
+        }
+        break;
+      case 'squash':
+        if (obj && action.toScaleVec) {
+          const fv = action.fromScaleVec || [obj.scale.x, obj.scale.y, obj.scale.z];
+          const tv = action.toScaleVec;
+          obj.scale.set(lerp(fv[0], tv[0], p), lerp(fv[1], tv[1], p), lerp(fv[2], tv[2], p));
+        }
+        break;
+      case 'opacity_to':
+        if (obj) {
+          const op = clamp(lerp(action.fromOpacity ?? 1, action.toOpacity ?? 0.25, p), 0, 1);
+          const isTranslucent = op < 0.99;
+          const applyMatOp = (mat, mesh) => {
+            if (!mat) return;
+            mat.transparent = isTranslucent;
+            mat.opacity = op;
+            mat.depthWrite = op > 0.72;
+            if (mesh) {
+              mesh.castShadow = op > 0.5;
+              mesh.renderOrder = op < 0.6 ? 3 : isTranslucent ? 1 : 0;
+            }
+            if (!part) {
+              const prev = mat.userData._renderedTransparent ?? false;
+              if (prev !== isTranslucent) {
+                mat.userData._renderedTransparent = isTranslucent;
+                mat.needsUpdate = true;
+              }
+            }
+          };
+          if (part) {
+            applyMatOp(part.mat, part.mesh);
+          } else {
+            obj.traverse((child) => {
+              if (child.isMesh) {
+                if (Array.isArray(child.material)) child.material.forEach((m) => applyMatOp(m, child));
+                else applyMatOp(child.material, child);
+              }
+            });
+          }
+        }
+        break;
+      case 'heat_shift':
+        if (obj) {
+          const targetCol = new THREE.Color(action.toColor || '#ff3b1f');
+          const emCol = new THREE.Color(action.emissiveColor || action.toColor || '#ff4d1a');
+          const emInt = lerp(action.emissiveFrom ?? 0, action.emissiveTo ?? 2.6, p);
+          const applyHeat = (mat, baseC) => {
+            if (!mat || !mat.color) return;
+            if (baseC) mat.color.copy(baseC).lerp(targetCol, p);
+            else mat.color.lerp(targetCol, p);
+            if (mat.emissive) {
+              mat.emissive.copy(emCol);
+              mat.emissiveIntensity = emInt;
+            }
+          };
+          if (part) {
+            applyHeat(part.mat, part.baseColor);
+          } else if (ent?.partsMap) {
+            for (const sp of ent.partsMap.values()) applyHeat(sp.mat, sp.baseColor);
+          } else {
+            obj.traverse((child) => {
+              if (child.isMesh && !Array.isArray(child.material)) applyHeat(child.material, null);
+            });
+          }
+        }
+        break;
+      case 'vibrate':
+        if (obj && isCurrent && rawP < 1) {
+          const amp = (action.strength ?? 0.045) * (action.ramp ? p : 1);
+          const f = action.freq ?? 65;
+          obj.position.x += Math.sin(globalTime * f) * amp;
+          obj.position.y += Math.cos(globalTime * f * 1.18) * amp * 0.65;
+          obj.position.z += Math.sin(globalTime * f * 0.87 + 1.1) * amp;
+        }
+        break;
+      case 'bob':
+        if (obj && isCurrent) {
+          const amp = action.amp ?? 0.08;
+          const freq = action.freq ?? 2.2;
+          obj.position.y += Math.sin(globalTime * freq) * amp;
+          obj.rotation.z += Math.cos(globalTime * freq * 0.7) * amp * 0.35;
+        }
+        break;
+      case 'flow':
+        if (ent?.setFlow && isCurrent) {
+          const inten = lerp(action.intensityFrom ?? 0.2, action.intensityTo ?? 1.0, p);
+          ent.setFlow({
+            intensity: inten,
+            t: globalTime,
+            speed: action.speed ?? 1.6,
+            color: action.color || null,
+          });
         }
         break;
       case 'pose':
@@ -615,31 +742,44 @@ export class TigadimensiEngine {
       const norm = i < activeIdx ? 1.0 : localNorm;
       const isCurrent = i === activeIdx;
 
-      // Scene-level visibility presets
+      // Scene-level visibility presets (supports both "entity" and "entity.subpart")
       if (seg.scene.show) {
         for (const id of seg.scene.show) {
-          const e = this.entities.get(id);
-          if (e) e.group.visible = true;
+          const r = this.resolveTarget(id);
+          if (r?.obj) r.obj.visible = true;
         }
       }
       if (seg.scene.hide) {
         for (const id of seg.scene.hide) {
-          const e = this.entities.get(id);
-          if (e) e.group.visible = false;
+          const r = this.resolveTarget(id);
+          if (r?.obj) r.obj.visible = false;
         }
       }
 
       for (const act of seg.scene.actions || []) {
-        // Transient FX only fire on the active scene
-        if (!isCurrent && (act.anim === 'shake' || act.anim === 'glitch' || act.anim === 'flash' || act.anim === 'dip_black' || act.anim === 'muzzle_flash' || act.anim === 'pulse' || act.anim === 'burst')) {
+        // Transient/continuous FX only fire on the active scene
+        if (
+          !isCurrent &&
+          (act.anim === 'shake' ||
+            act.anim === 'glitch' ||
+            act.anim === 'flash' ||
+            act.anim === 'dip_black' ||
+            act.anim === 'muzzle_flash' ||
+            act.anim === 'pulse' ||
+            act.anim === 'burst' ||
+            act.anim === 'vibrate' ||
+            act.anim === 'bob' ||
+            act.anim === 'flow')
+        ) {
           continue;
         }
-        this.applyAction(act, norm, t, fxState);
+        this.applyAction(act, norm, t, fxState, isCurrent);
       }
     }
 
-    // Continuous ambient entity updates (e.g., swinging lamp, floating Cubic Worlds dust motes)
+    // Sync dynamic transparency flags once per frame so Three.js recompiles OPAQUE define only on real transitions
     for (const ent of this.entities.values()) {
+      if (ent.syncParts) ent.syncParts();
       if (ent.update) ent.update(t);
     }
     this.updateDustMotes(t);
@@ -764,6 +904,7 @@ export class TigadimensiEngine {
       vhsTapeLabel: this.storyboard.vhsTapeLabel || 'ARCHIVE #046',
       scene: activeSeg.scene,
       localTime,
+      localNorm,
       sceneDuration: activeSeg.duration,
       sceneWords: activeSeg.words,
       projectedCallouts,

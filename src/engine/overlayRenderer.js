@@ -1,4 +1,4 @@
-import { clamp, easeOutBack } from './easing.js';
+import { clamp, easeOutBack, easeOutCubic, lerp } from './easing.js';
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -91,6 +91,7 @@ export function renderOverlay(ctx, width, height, state) {
     vhsTapeLabel = 'ARCHIVE #046',
     scene,
     localTime,
+    localNorm = 0,
     sceneDuration,
     sceneWords,
     projectedCallouts = [],
@@ -101,6 +102,15 @@ export function renderOverlay(ctx, width, height, state) {
   } = state;
 
   const isPs1 = style === 'ps1-vhs';
+  const formatHudText = (str) =>
+    String(str || '')
+      .replace(/µm/gi, '\uE000')
+      .replace(/µ/g, '\uE001')
+      .replace(/(\d)\s*ms\b/gi, '$1\uE002')
+      .toUpperCase()
+      .replace(/\uE000/g, 'µm')
+      .replace(/\uE001/g, 'µ')
+      .replace(/\uE002/g, 'ms');
 
   // ==========================================================
   // 1. 3D-ANCHORED CALLOUT BADGES
@@ -121,7 +131,7 @@ export function renderOverlay(ctx, width, height, state) {
       // Retro CRT amber/cyan technical bracket callout
       const fontSize = Math.round(36 * scale);
       ctx.font = `600 ${fontSize}px "VT323", "JetBrains Mono", monospace`;
-      const label = `[ ${c.text.toUpperCase()} ]`;
+      const label = `[ ${formatHudText(c.text)} ]`;
       const tw = ctx.measureText(label).width;
       const padX = 16 * scale;
       const boxH = 48 * scale;
@@ -147,7 +157,7 @@ export function renderOverlay(ctx, width, height, state) {
       // Crisp Blocky Isometric pill callout with pointer stem
       const fontSize = Math.round(28 * scale);
       ctx.font = `800 ${fontSize}px "Montserrat", "Inter", sans-serif`;
-      const label = c.text.toUpperCase();
+      const label = formatHudText(c.text);
       const tw = ctx.measureText(label).width;
       const padX = 22 * scale;
       const boxH = 54 * scale;
@@ -256,6 +266,180 @@ export function renderOverlay(ctx, width, height, state) {
       ctx.fillText(label, width / 2, pad + bh / 2 + 1 * scale, bw - 30 * scale);
     }
     ctx.restore();
+  }
+
+  // ==========================================================
+  // 2.5. INFORMATIVE STEP PILL, TELEMETRY GAUGES & MYTH/REALITY STAMPS
+  // ==========================================================
+  if (scene?.stepBadge) {
+    const pop = easeOutBack(clamp(localTime / 0.28, 0, 1));
+    ctx.save();
+    const y = isPs1 ? 132 * scale : 122 * scale;
+    const fSize = Math.round((isPs1 ? 34 : 24) * scale);
+    ctx.font = isPs1
+      ? `600 ${fSize}px "VT323", monospace`
+      : `800 ${fSize}px "Montserrat", "Inter", sans-serif`;
+    const label = formatHudText(scene.stepBadge);
+    const tw = ctx.measureText(label).width;
+    const bw = Math.min(width * 0.84, tw + 42 * scale);
+    const bh = 44 * scale;
+
+    ctx.translate(width / 2, y + bh / 2);
+    ctx.scale(pop, pop);
+
+    if (isPs1) {
+      ctx.fillStyle = 'rgba(10, 14, 16, 0.84)';
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.fillStyle = '#67e8f9';
+    } else {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      drawRoundedRect(ctx, -bw / 2, -bh / 2, bw, bh, 22 * scale);
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, 0, 1 * scale, bw - 24 * scale);
+    ctx.restore();
+  }
+
+  // Live Animated Scientific Telemetry Gauge Card (e.g. CORE TEMP: 25 -> 680 °C)
+  if (Array.isArray(scene?.gauges) && scene.gauges.length > 0) {
+    scene.gauges.forEach((g, idx) => {
+      const from = g.from ?? 0;
+      const to = g.to ?? 1;
+      if (localNorm < from) return;
+      const gp = to > from ? easeOutCubic(clamp((localNorm - from) / (to - from), 0, 1)) : 1;
+      const val = lerp(g.fromVal ?? 0, g.toVal ?? 100, gp);
+      const minV = g.minVal ?? Math.min(g.fromVal ?? 0, g.toVal ?? 100);
+      const maxV = g.maxVal ?? Math.max(g.fromVal ?? 0, g.toVal ?? 100, 1);
+      const barRatio = clamp((val - minV) / Math.max(0.001, maxV - minV), 0, 1);
+
+      const isDanger = g.dangerAt !== undefined && val >= g.dangerAt;
+      const isWarn = !isDanger && g.warnAt !== undefined && val >= g.warnAt;
+      const accent = isDanger ? '#ef4444' : isWarn ? '#f59e0b' : (g.color || '#38bdf8');
+      const decimals = g.decimals ?? (maxV < 20 ? 1 : 0);
+      const valText = `${val.toFixed(decimals)}${g.unit ? ' ' + g.unit : ''}`;
+
+      const cardW = 352 * scale;
+      const cardH = 112 * scale;
+      const cardX = width - cardW - 34 * scale;
+      const cardY = (isPs1 ? 195 : 185) * scale + idx * (cardH + 14 * scale);
+      const pop = easeOutBack(clamp((localNorm - from) / 0.14, 0, 1));
+
+      ctx.save();
+      ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
+      ctx.scale(pop, pop);
+
+      ctx.fillStyle = isPs1 ? 'rgba(8, 12, 14, 0.88)' : 'rgba(15, 23, 42, 0.86)';
+      if (isPs1) {
+        ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3 * scale;
+        ctx.strokeRect(-cardW / 2, -cardH / 2, cardW, cardH);
+      } else {
+        drawRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 14 * scale);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3 * scale;
+        ctx.stroke();
+      }
+
+      // Label (clamped maxWidth so it NEVER collides with CRITICAL tag)
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = isPs1
+        ? `600 ${Math.round(26 * scale)}px "VT323", monospace`
+        : `700 ${Math.round(19 * scale)}px "Inter", sans-serif`;
+      ctx.fillStyle = '#cbd5e1';
+      const labelMaxW = isDanger ? cardW - 142 * scale : cardW - 36 * scale;
+      ctx.fillText(formatHudText(g.label || 'METRIC'), -cardW / 2 + 18 * scale, -cardH / 2 + 13 * scale, labelMaxW);
+
+      // Pulsing DANGER tag when over threshold
+      if (isDanger) {
+        ctx.textAlign = 'right';
+        ctx.font = isPs1
+          ? `600 ${Math.round(24 * scale)}px "VT323", monospace`
+          : `800 ${Math.round(17 * scale)}px "Montserrat", "Inter", sans-serif`;
+        ctx.fillStyle = Math.floor(globalTime * 8) % 2 === 0 ? '#ef4444' : '#fca5a5';
+        ctx.fillText('CRITICAL', cardW / 2 - 16 * scale, -cardH / 2 + 14 * scale);
+      }
+
+      // Large live number readout
+      ctx.textAlign = 'left';
+      ctx.font = isPs1
+        ? `600 ${Math.round(44 * scale)}px "VT323", monospace`
+        : `900 ${Math.round(36 * scale)}px "Montserrat", "JetBrains Mono", monospace`;
+      ctx.fillStyle = accent;
+      ctx.fillText(valText, -cardW / 2 + 18 * scale, -cardH / 2 + 38 * scale);
+
+      // Animated progress bar
+      const barX = -cardW / 2 + 18 * scale;
+      const barY = cardH / 2 - 22 * scale;
+      const barW = cardW - 36 * scale;
+      const barH = 10 * scale;
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      drawRoundedRect(ctx, barX, barY, barW, barH, 5 * scale);
+      ctx.fill();
+      ctx.fillStyle = accent;
+      drawRoundedRect(ctx, barX, barY, Math.max(8 * scale, barW * barRatio), barH, 5 * scale);
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  // Myth / Reality Verdict Stamp (e.g. "✗ MYTH: JUST LEAKS" / "✓ REALITY: THERMAL RUNAWAY")
+  if (scene?.verdict) {
+    const v = scene.verdict;
+    const from = v.from ?? 0.08;
+    const to = v.to ?? 0.94;
+    if (localNorm >= from && localNorm <= to) {
+      const pop = easeOutBack(clamp((localNorm - from) / 0.16, 0, 1));
+      const isMyth = v.type === 'myth';
+      const primary = isMyth ? '#ef4444' : '#22c55e';
+      const bg = isMyth ? 'rgba(69, 10, 10, 0.90)' : 'rgba(6, 48, 28, 0.90)';
+      const stampTitle = isMyth ? '✗ MYTH' : '✓ REALITY';
+      const subText = (v.text || '').toUpperCase();
+
+      ctx.save();
+      ctx.translate(width / 2, height * 0.26);
+      ctx.rotate(isMyth ? -0.045 : 0.03);
+      ctx.scale(pop, pop);
+
+      ctx.font = `900 ${Math.round(44 * scale)}px "Montserrat", sans-serif`;
+      const tw1 = ctx.measureText(stampTitle).width;
+      ctx.font = `800 ${Math.round(24 * scale)}px "Montserrat", sans-serif`;
+      const tw2 = subText ? ctx.measureText(subText).width : 0;
+      const boxW = Math.min(width * 0.84, Math.max(tw1, tw2) + 64 * scale);
+      const boxH = subText ? 112 * scale : 74 * scale;
+
+      ctx.fillStyle = bg;
+      drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 16 * scale);
+      ctx.fill();
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 5 * scale;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `900 ${Math.round(44 * scale)}px "Montserrat", sans-serif`;
+      ctx.fillStyle = primary;
+      ctx.fillText(stampTitle, 0, subText ? -18 * scale : 2 * scale);
+
+      if (subText) {
+        ctx.font = `800 ${Math.round(23 * scale)}px "Montserrat", sans-serif`;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(subText, 0, 26 * scale, boxW - 36 * scale);
+      }
+      ctx.restore();
+    }
   }
 
   // ==========================================================

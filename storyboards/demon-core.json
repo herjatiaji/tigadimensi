@@ -71,12 +71,20 @@
       "pos": [0, 1.78, 0],
       "props": { "count": 32, "color": "#38e8ff", "gravity": 0.15, "upward": 0.1, "size": 1.15, "seed": 1946 },
       "visible": false
+    },
+    {
+      "id": "cherenkov_arcs",
+      "type": "flow_stream",
+      "pos": [0, 1.78, 0],
+      "props": { "mode": "arc", "count": 26, "span": 1.5, "color": "#67e8f9", "seed": 1946 },
+      "visible": false
     }
   ],
   "scenes": [
     {
       "id": "hook",
       "duration": 4.9,
+      "gauges": [{ "label": "RADIATION", "unit": "rem", "fromVal": 0.2, "toVal": 0.8, "minVal": 0, "maxVal": 1000, "warnAt": 50, "dangerAt": 400, "decimals": 1 }],
       "narration": "Pada tahun seribu sembilan ratus empat puluh enam, seorang ilmuwan melakukan eksperimen nuklir paling nekat hanya dengan sebuah obeng.",
       "narration_en": "In nineteen forty-six, a physicist performed a deadly nuclear experiment using nothing but a flathead screwdriver.",
       "camera": {
@@ -104,6 +112,8 @@
     {
       "id": "the_gap",
       "duration": 5.0,
+      "stepBadge": "STEP 1/3 • SUBCRITICAL GAP",
+      "gauges": [{ "label": "RADIATION", "unit": "rem", "fromVal": 0.8, "toVal": 18, "minVal": 0, "maxVal": 1000, "warnAt": 50, "dangerAt": 400, "decimals": 1 }],
       "narration": "Ia menahan dua kubah berilium agar tidak menutup sempurna, karena celah tipis inilah satu-satunya penghalang reaksi nuklir.",
       "narration_en": "He held two beryllium domes slightly apart. That tiny gap was the only thing stopping a nuclear chain reaction.",
       "camera": {
@@ -132,6 +142,8 @@
     {
       "id": "the_slip",
       "duration": 4.4,
+      "stepBadge": "STEP 2/3 • SCREWDRIVER SLIP",
+      "gauges": [{ "label": "RADIATION", "unit": "rem", "fromVal": 18, "toVal": 420, "minVal": 0, "maxVal": 1000, "warnAt": 50, "dangerAt": 400, "from": 0.35, "to": 0.95 }],
       "narration": "Tiba-tiba, obeng itu tergelincir, dan kubah logam berat tersebut jatuh menutup inti plutonium secara penuh.",
       "narration_en": "Suddenly, the screwdriver slipped, and the heavy metal dome slammed completely shut over the plutonium core.",
       "camera": {
@@ -161,9 +173,11 @@
     {
       "id": "blue_flash",
       "duration": 5.0,
+      "stepBadge": "STEP 3/3 • SUPERCRITICAL FLASH",
+      "gauges": [{ "label": "RADIATION", "unit": "rem", "fromVal": 420, "toVal": 1000, "minVal": 0, "maxVal": 1000, "warnAt": 50, "dangerAt": 400, "from": 0.0, "to": 0.55 }],
       "narration": "Seketika, ruangan meledak dalam kilatan cahaya biru menyilaukan saat gelombang radiasi mematikan menembus tubuhnya.",
       "narration_en": "Instantly, a blinding flash of blue light filled the room as a lethal wave of ionizing radiation tore through him.",
-      "show": ["rad_wave_1", "rad_wave_2", "ion_sparks"],
+      "show": ["rad_wave_1", "rad_wave_2", "ion_sparks", "cherenkov_arcs"],
       "camera": {
         "pos": [4.8, 3.8, 5.0],
         "target": [-0.15, 1.65, -0.1],
@@ -188,6 +202,7 @@
         { "target": "rad_wave_1", "anim": "pulse", "from": 0.04, "to": 0.92 },
         { "target": "rad_wave_2", "anim": "pulse", "from": 0.14, "to": 0.98 },
         { "target": "ion_sparks", "anim": "burst", "from": 0.04, "to": 0.9 },
+        { "target": "cherenkov_arcs", "anim": "flow", "from": 0.02, "to": 0.95, "intensityFrom": 1.3, "intensityTo": 0.45, "speed": 2.4 },
         { "anim": "flash", "from": 0.02, "to": 0.62, "strength": 0.92, "color": "#44e5ff" },
         { "anim": "shake", "from": 0.02, "to": 0.55, "strength": 0.34 },
         { "anim": "glitch", "from": 0.02, "to": 0.85, "strength": 1.0 }
@@ -198,7 +213,7 @@
       "duration": 5.0,
       "narration": "Meski ia berhasil menepis kubah itu dalam satu detik, ia telah menerima dosis radiasi fatal dan meninggal sembilan hari kemudian.",
       "narration_en": "Even though he knocked the dome off within a second, he absorbed a lethal radiation dose and died nine days later.",
-      "hide": ["rad_wave_1", "rad_wave_2", "ion_sparks"],
+      "hide": ["rad_wave_1", "rad_wave_2", "ion_sparks", "cherenkov_arcs"],
       "camera": {
         "pos": [6.2, 5.2, 6.2],
         "target": [0, 1.4, -0.5],
