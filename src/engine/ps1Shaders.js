@@ -60,11 +60,13 @@ export function createVhsPostScene() {
     uFlash: { value: 0 },
     uFlashColor: { value: new THREE.Color('#66e0ff') },
     uVhsOverlay: { value: 0.0 },
-    uBloomStrength: { value: 0.58 },
+    uBloomStrength: { value: 0.45 },
+    uExposure: { value: 1.15 },
   };
 
   const material = new THREE.ShaderMaterial({
     uniforms,
+    toneMapped: false,
     depthTest: false,
     depthWrite: false,
     vertexShader: /* glsl */ `
@@ -84,7 +86,17 @@ export function createVhsPostScene() {
       uniform vec3 uFlashColor;
       uniform float uVhsOverlay;
       uniform float uBloomStrength;
+      uniform float uExposure;
       varying vec2 vUv;
+
+      vec3 acesFilm(vec3 x) {
+        float a = 2.51;
+        float b = 0.03;
+        float c = 2.43;
+        float d = 0.59;
+        float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
 
       float hash12(vec2 p) {
         vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -117,13 +129,12 @@ export function createVhsPostScene() {
       vec3 sampleBright(vec2 uv) {
         vec3 c = texture2D(tDiffuse, clamp(uv, 0.002, 0.998)).rgb;
         float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        return c * smoothstep(0.55, 0.98, lum);
+        return c * smoothstep(0.75, 1.55, lum);
       }
 
       void main() {
         vec2 uv = vUv;
 
-        // Glitch tear / tracking displacement ONLY during active impact/radiation uGlitch bursts (or subtle when VHS OSD is on)
         float jitterX = 0.0;
         if (uGlitch > 0.01 || uVhsOverlay > 0.5) {
           float trackingZone = smoothstep(0.95, 1.0, sin(uv.y * 2.4 - uTime * 0.55)) * uVhsOverlay;
@@ -133,23 +144,21 @@ export function createVhsPostScene() {
           jitterX += tearTrigger * uGlitch * (hash12(vec2(uv.y, uTime)) - 0.5) * 0.055;
         }
 
-        // Snap sampling coordinate cleanly to low-res PS1 pixel grid (chunky aliased stair-step edges!)
         vec2 sampleUv = vec2(clamp(uv.x + jitterX, 0.001, 0.999), uv.y);
         vec2 snappedUv = (floor(sampleUv * uResolution) + 0.5) / uResolution;
 
-        // Subtle chromatic fringe only on glitch or VHS overlay mode
         float ca = uVhsOverlay * 0.002 + uGlitch * 0.012;
-        vec3 col;
+        vec3 hdrCol;
         if (ca > 0.0005) {
           float r = texture2D(tDiffuse, vec2(clamp(snappedUv.x + ca, 0.0, 1.0), snappedUv.y)).r;
           float g = texture2D(tDiffuse, snappedUv).g;
           float b = texture2D(tDiffuse, vec2(clamp(snappedUv.x - ca, 0.0, 1.0), snappedUv.y)).b;
-          col = vec3(r, g, b);
+          hdrCol = vec3(r, g, b);
         } else {
-          col = texture2D(tDiffuse, snappedUv).rgb;
+          hdrCol = texture2D(tDiffuse, snappedUv).rgb;
         }
 
-        // Smooth Emissive Bloom OVER the crisp aliased low-res PS1 pixels (digisalvation signature!)
+        // Smooth HDR emissive bloom over crisp aliased low-res PS1 pixels
         vec2 texel = 1.0 / uResolution;
         vec3 bloom = vec3(0.0);
         bloom += sampleBright(sampleUv + vec2( 2.2,  0.0) * texel) * 0.13;
@@ -164,23 +173,24 @@ export function createVhsPostScene() {
         bloom += sampleBright(sampleUv + vec2(-8.5,  0.0) * texel) * 0.03;
         bloom += sampleBright(sampleUv + vec2( 0.0,  8.5) * texel) * 0.03;
         bloom += sampleBright(sampleUv + vec2( 0.0, -8.5) * texel) * 0.03;
-        col += bloom * uBloomStrength;
+        hdrCol += bloom * uBloomStrength;
 
-        // Lifted milky charcoal-brown shadow floor (authentic nostalgic late-90s tape look, never crushed #000)
-        col = mix(vec3(0.055, 0.052, 0.062), col, 0.94);
+        // HDR -> ACES Filmic Tone Mapping -> sRGB Display Gamma
+        vec3 col = acesFilm(hdrCol * uExposure);
+        col = pow(col, vec3(1.0 / 2.2));
 
-        // Very restrained 5-bit-inspired subtle dithering (keeps smooth foggy gradients clean)
+        // Lifted vintage shadow floor (keeps night/bunker textures richly readable)
+        col = mix(vec3(0.08, 0.076, 0.092), col, 0.94);
+
         vec2 pixelCoord = floor(uv * uResolution);
-        float dither = (bayer4x4(pixelCoord) - 0.5) * (0.016 + uVhsOverlay * 0.018);
+        float dither = (bayer4x4(pixelCoord) - 0.5) * (0.014 + uVhsOverlay * 0.018);
         float levels = uVhsOverlay > 0.5 ? 32.0 : 48.0;
         col = floor(clamp(col + dither, 0.0, 1.0) * levels + 0.5) / levels;
 
-        // Subtle analog tape grain (gentle by default, boosted on VHS OSD / glitch)
-        float grainAmt = 0.018 + uVhsOverlay * 0.038 + uGlitch * 0.11;
+        float grainAmt = 0.014 + uVhsOverlay * 0.036 + uGlitch * 0.11;
         float grain = (hash12(pixelCoord + fract(uTime * 29.3) * 100.0) - 0.5) * grainAmt;
         col += grain;
 
-        // Optional CRT scanlines & bottom head-switching strip ONLY when VHS OSD mode is toggled ON
         if (uVhsOverlay > 0.5) {
           float scan = sin(uv.y * uResolution.y * 3.14159) * 0.5 + 0.5;
           col *= 1.0 - 0.14 * (1.0 - scan);
@@ -190,15 +200,13 @@ export function createVhsPostScene() {
           }
         }
 
-        // Supercritical blue / explosion overexposure flash
         if (uFlash > 0.001) {
           col = mix(col, uFlashColor * 1.2 + col * 0.35, clamp(uFlash, 0.0, 0.88));
         }
 
-        // Very gentle edge darkening (keeps full-bleed 9:16 crisp edge-to-edge)
         vec2 centered = uv * 2.0 - 1.0;
-        float vig = 1.0 - dot(centered * 0.36, centered * 0.36);
-        col *= clamp(vig, 0.76, 1.02);
+        float vig = 1.0 - dot(centered * 0.20, centered * 0.20);
+        col *= clamp(vig, 0.90, 1.02);
 
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       }
@@ -224,14 +232,16 @@ export function createCubicPostScene() {
   const uniforms = {
     tDiffuse: { value: null },
     uResolution: { value: new THREE.Vector2(540, 960) },
-    uTiltShift: { value: 0.85 },
-    uBloomStrength: { value: 0.48 },
+    uTiltShift: { value: 0.48 },
+    uBloomStrength: { value: 0.38 },
+    uExposure: { value: 1.12 },
     uFlash: { value: 0 },
     uFlashColor: { value: new THREE.Color('#fff1cc') },
   };
 
   const material = new THREE.ShaderMaterial({
     uniforms,
+    toneMapped: false,
     depthTest: false,
     depthWrite: false,
     vertexShader: /* glsl */ `
@@ -247,44 +257,53 @@ export function createCubicPostScene() {
       uniform vec2 uResolution;
       uniform float uTiltShift;
       uniform float uBloomStrength;
+      uniform float uExposure;
       uniform float uFlash;
       uniform vec3 uFlashColor;
       varying vec2 vUv;
 
+      vec3 acesFilm(vec3 x) {
+        float a = 2.51;
+        float b = 0.03;
+        float c = 2.43;
+        float d = 0.59;
+        float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
+
       vec3 sampleBright(vec2 uv) {
         vec3 c = texture2D(tDiffuse, clamp(uv, 0.001, 0.999)).rgb;
         float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        float knee = smoothstep(0.66, 1.05, lum);
-        return c * knee;
+        return c * smoothstep(0.95, 1.85, lum);
       }
 
       void main() {
         vec2 texel = 1.0 / max(uResolution, vec2(1.0));
 
-        // 1. Miniature Tilt-Shift Depth of Field (razor-sharp focal band near center)
+        // 1. Miniature Tilt-Shift Depth of Field (wide razor-sharp focal band across subject)
         float distFromFocus = abs(vUv.y - 0.50);
-        float blurAmt = smoothstep(0.24, 0.52, distFromFocus) * uTiltShift;
+        float blurAmt = smoothstep(0.32, 0.54, distFromFocus) * uTiltShift;
 
         vec3 baseCol = texture2D(tDiffuse, vUv).rgb;
         if (blurAmt > 0.01) {
-          vec3 acc = baseCol * 0.22;
-          float r = blurAmt * 5.2;
+          vec3 acc = baseCol * 0.24;
+          float r = blurAmt * 4.0;
           acc += texture2D(tDiffuse, clamp(vUv + vec2( r,  0.0) * texel, 0.001, 0.999)).rgb * 0.11;
           acc += texture2D(tDiffuse, clamp(vUv + vec2(-r,  0.0) * texel, 0.001, 0.999)).rgb * 0.11;
           acc += texture2D(tDiffuse, clamp(vUv + vec2( 0.0,  r) * texel, 0.001, 0.999)).rgb * 0.11;
           acc += texture2D(tDiffuse, clamp(vUv + vec2( 0.0, -r) * texel, 0.001, 0.999)).rgb * 0.11;
           float d = r * 0.72;
-          acc += texture2D(tDiffuse, clamp(vUv + vec2( d,  d) * texel, 0.001, 0.999)).rgb * 0.085;
-          acc += texture2D(tDiffuse, clamp(vUv + vec2(-d,  d) * texel, 0.001, 0.999)).rgb * 0.085;
-          acc += texture2D(tDiffuse, clamp(vUv + vec2( d, -d) * texel, 0.001, 0.999)).rgb * 0.085;
-          acc += texture2D(tDiffuse, clamp(vUv + vec2(-d, -d) * texel, 0.001, 0.999)).rgb * 0.085;
+          acc += texture2D(tDiffuse, clamp(vUv + vec2( d,  d) * texel, 0.001, 0.999)).rgb * 0.08;
+          acc += texture2D(tDiffuse, clamp(vUv + vec2(-d,  d) * texel, 0.001, 0.999)).rgb * 0.08;
+          acc += texture2D(tDiffuse, clamp(vUv + vec2( d, -d) * texel, 0.001, 0.999)).rgb * 0.08;
+          acc += texture2D(tDiffuse, clamp(vUv + vec2(-d, -d) * texel, 0.001, 0.999)).rgb * 0.08;
           baseCol = acc;
         }
 
-        // 2. Soft Multi-Radius Emissive Bloom
+        // 2. Soft Multi-Radius HDR Emissive Bloom
         vec3 bloom = vec3(0.0);
         float b1 = 3.5;
-        float b2 = 8.5;
+        float b2 = 8.0;
         bloom += sampleBright(vUv + vec2( b1,  0.0) * texel) * 0.12;
         bloom += sampleBright(vUv + vec2(-b1,  0.0) * texel) * 0.12;
         bloom += sampleBright(vUv + vec2( 0.0,  b1) * texel) * 0.12;
@@ -298,17 +317,21 @@ export function createCubicPostScene() {
         bloom += sampleBright(vUv + vec2( 0.0,  b2 * 1.4) * texel) * 0.03;
         bloom += sampleBright(vUv + vec2( 0.0, -b2 * 1.4) * texel) * 0.03;
 
-        vec3 col = baseCol + bloom * uBloomStrength;
+        vec3 hdrCol = baseCol + bloom * uBloomStrength;
 
-        // 3. Flash / impact overexposure
+        // 3. HDR -> ACES Filmic Tone Mapping -> sRGB Display Gamma
+        vec3 col = acesFilm(hdrCol * uExposure);
+        col = pow(col, vec3(1.0 / 2.2));
+
+        // 4. Flash / impact overexposure
         if (uFlash > 0.001) {
           col = mix(col, uFlashColor * 1.15 + col * 0.35, clamp(uFlash * 0.65, 0.0, 0.8));
         }
 
-        // 4. Gentle miniature vignette & subtle warm-highlight richness
+        // 5. Light airy framing polish (never crushes sky/corners to black)
         vec2 centered = vUv * 2.0 - 1.0;
-        float vig = 1.0 - dot(centered * 0.44, centered * 0.44);
-        col *= clamp(vig, 0.65, 1.03);
+        float vig = 1.0 - dot(centered * 0.18, centered * 0.18);
+        col *= clamp(vig, 0.92, 1.02);
 
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       }

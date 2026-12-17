@@ -3,6 +3,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { patchMaterialForPS1 } from './ps1Shaders.js';
 import { clamp, createRng, lerp } from './easing.js';
+import {
+  buildBallisticsRange,
+  buildDeepOcean,
+  buildElectronicsLab,
+  buildLabRoom as buildUpgradedLabRoom,
+  buildUrbanStreet,
+  buildWoodlandDiorama,
+} from './environments.js';
 
 function makeCanvasTexture(w, h, drawFn, repeatX = 1, repeatY = 1) {
   const c = document.createElement('canvas');
@@ -1231,6 +1239,21 @@ export function createEntity(spec, makeMat, ps1Uniforms) {
   let built;
 
   switch (spec.type) {
+    case 'ballistics_range':
+      built = buildBallisticsRange(props, makeMat);
+      break;
+    case 'electronics_lab':
+      built = buildElectronicsLab(props, makeMat);
+      break;
+    case 'deep_ocean':
+      built = buildDeepOcean(props, makeMat);
+      break;
+    case 'woodland_diorama':
+      built = buildWoodlandDiorama(props, makeMat);
+      break;
+    case 'urban_street':
+      built = buildUrbanStreet(props, makeMat);
+      break;
     case 'cubic_tree':
       built = buildCubicTree(props, makeMat);
       break;
@@ -1238,7 +1261,7 @@ export function createEntity(spec, makeMat, ps1Uniforms) {
       built = buildDioramaStage(props, makeMat);
       break;
     case 'lab_room':
-      built = buildLabRoom(props, makeMat);
+      built = buildUpgradedLabRoom(props, makeMat);
       break;
     case 'blocky_human':
       built = buildBlockyHuman(props, makeMat);

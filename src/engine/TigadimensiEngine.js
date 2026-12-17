@@ -4,20 +4,126 @@ import { createCubicPostScene, createVhsPostScene } from './ps1Shaders.js';
 import { createEntity, createMaterialFactory } from './entities.js';
 import { renderOverlay } from './overlayRenderer.js';
 
-function makeSkyGradientTexture(topHex = '#172542', bottomHex = '#090e1a') {
+function makeSkyGradientTexture(topHex = '#4b86c8', midHex = '#8ec5e8', bottomHex = '#f5d4a6') {
   const c = document.createElement('canvas');
   c.width = 4;
   c.height = 256;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, topHex);
-  g.addColorStop(1, bottomHex);
+  g.addColorStop(0.0, topHex);
+  g.addColorStop(0.55, midHex || topHex);
+  g.addColorStop(1.0, bottomHex);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 4, 256);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+const MOOD_PRESETS = {
+  'golden-hour': {
+    bgTop: '#3e6fa8',
+    bgMid: '#7ea8cc',
+    bgBottom: '#f2c894',
+    hemiSky: '#c7e2ff',
+    hemiGround: '#8a6b4f',
+    hemiIntensity: 1.15,
+    keyColor: '#ffe0a8',
+    keyIntensity: 2.35,
+    fillColor: '#93c5fd',
+    fillIntensity: 0.75,
+    rimColor: '#fde68a',
+    rimIntensity: 0.95,
+    fogColor: '#c9b8a4',
+    fogDensity: 0.014,
+    exposure: 1.12,
+  },
+  workshop: {
+    bgTop: '#4e6f94',
+    bgMid: '#7fa1be',
+    bgBottom: '#d8e3ec',
+    hemiSky: '#e2f1ff',
+    hemiGround: '#827366',
+    hemiIntensity: 1.25,
+    keyColor: '#fff5e0',
+    keyIntensity: 2.15,
+    fillColor: '#bae6fd',
+    fillIntensity: 0.85,
+    rimColor: '#38bdf8',
+    rimIntensity: 0.75,
+    fogColor: '#b5c8d8',
+    fogDensity: 0.01,
+    exposure: 1.14,
+  },
+  daylight: {
+    bgTop: '#3b82f6',
+    bgMid: '#93c5fd',
+    bgBottom: '#e0f2fe',
+    hemiSky: '#e0f2fe',
+    hemiGround: '#8899aa',
+    hemiIntensity: 1.3,
+    keyColor: '#fff8eb',
+    keyIntensity: 2.3,
+    fillColor: '#bfdbfe',
+    fillIntensity: 0.9,
+    rimColor: '#7dd3fc',
+    rimIntensity: 0.8,
+    fogColor: '#cce4f7',
+    fogDensity: 0.01,
+    exposure: 1.15,
+  },
+  bunker: {
+    bgTop: '#24262c',
+    bgMid: '#1d1f24',
+    bgBottom: '#16171a',
+    hemiSky: '#a8a6bc',
+    hemiGround: '#3d372e',
+    hemiIntensity: 0.62,
+    keyColor: '#ffdca0',
+    keyIntensity: 1.18,
+    fillColor: '#7d9db0',
+    fillIntensity: 0.42,
+    rimColor: '#ff7096',
+    rimIntensity: 0.78,
+    fogColor: '#1f2026',
+    fogDensity: 0.032,
+    exposure: 1.2,
+  },
+  'deep-sea': {
+    bgTop: '#0d4f73',
+    bgMid: '#0a3352',
+    bgBottom: '#051a2e',
+    hemiSky: '#38bdf8',
+    hemiGround: '#0e2a42',
+    hemiIntensity: 1.1,
+    keyColor: '#7dd3fc',
+    keyIntensity: 2.0,
+    fillColor: '#22d3ee',
+    fillIntensity: 0.7,
+    rimColor: '#38e8ff',
+    rimIntensity: 1.0,
+    fogColor: '#0b3a59',
+    fogDensity: 0.038,
+    exposure: 1.18,
+  },
+  'night-street': {
+    bgTop: '#242233',
+    bgMid: '#2d2838',
+    bgBottom: '#211e26',
+    hemiSky: '#a89ec9',
+    hemiGround: '#3e3530',
+    hemiIntensity: 0.88,
+    keyColor: '#ffd185',
+    keyIntensity: 1.45,
+    fillColor: '#8fa4c9',
+    fillIntensity: 0.5,
+    rimColor: '#ff5e94',
+    rimIntensity: 1.1,
+    fogColor: '#262330',
+    fogDensity: 0.034,
+    exposure: 1.24,
+  },
+};
 
 export class TigadimensiEngine {
   constructor(webglCanvas, overlayCanvas) {
@@ -34,31 +140,33 @@ export class TigadimensiEngine {
     });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    // Tone mapping & sRGB encoding run cleanly once in our HDR post-processing pass
+    this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Shared PS1 vertex-snap uniforms (subtle late-PS1 grid precision, matching digisalvation)
+    // Shared PS1 vertex-snap uniforms (subtle late-PS1 grid precision)
     this.ps1Uniforms = {
       uPs1Enabled: { value: 0.0 },
       uPs1Grid: { value: new THREE.Vector2(216.0, 384.0) },
     };
     this.makeMat = createMaterialFactory(this.ps1Uniforms);
 
-    // Genuine low-res un-antialiased 216x384 9:16 PS1 render target (crisp stair-stepped pixels!)
+    // Genuine low-res un-antialiased 216x384 9:16 HDR PS1 render target
     this.ps1Target = new THREE.WebGLRenderTarget(216, 384, {
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter,
       format: THREE.RGBAFormat,
+      type: THREE.HalfFloatType,
       depthBuffer: true,
     });
     this.vhsPost = createVhsPostScene();
 
-    // High-res MSAA render target for CG Boost Cubic Worlds Bloom + Tilt-Shift DoF
+    // High-res MSAA HDR render target for Bloom + Tilt-Shift DoF
     this.cubicTarget = new THREE.WebGLRenderTarget(540, 960, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat,
+      type: THREE.HalfFloatType,
       depthBuffer: true,
       samples: 4,
     });
@@ -66,7 +174,10 @@ export class TigadimensiEngine {
 
     this.scene = new THREE.Scene();
 
-    // Floating sunlit cubic dust motes (CG Boost "Coffee Break" atmosphere)
+    // Procedural Studio Softbox IBL Environment Map (brings beveled clay, metal & glass to life!)
+    this.setupEnvironmentIBL();
+
+    // Floating sunlit cubic dust motes
     this.setupDustMotes();
 
     // Dual Cameras (9:16 portrait aspect = 9/16 = 0.5625)
@@ -96,31 +207,84 @@ export class TigadimensiEngine {
     this.resize(540, 960);
   }
 
+  setupEnvironmentIBL() {
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#8ba8c7');
+
+    // Warm key softbox panel
+    const keyPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.35, 1.95), side: THREE.DoubleSide })
+    );
+    keyPanel.position.set(8, 10, 8);
+    keyPanel.lookAt(0, 0, 0);
+    envScene.add(keyPanel);
+
+    // Cool sky fill panel
+    const fillPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.65, 2.2), side: THREE.DoubleSide })
+    );
+    fillPanel.position.set(-9, 6, 4);
+    fillPanel.lookAt(0, 0, 0);
+    envScene.add(fillPanel);
+
+    // Warm rim strip
+    const rimPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 6),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.5, 1.1), side: THREE.DoubleSide })
+    );
+    rimPanel.position.set(-4, 5, -10);
+    rimPanel.lookAt(0, 0, 0);
+    envScene.add(rimPanel);
+
+    // Warm ground bounce
+    const bounceFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshBasicMaterial({ color: '#5c5349', side: THREE.DoubleSide })
+    );
+    bounceFloor.rotation.x = -Math.PI / 2;
+    bounceFloor.position.y = -4;
+    envScene.add(bounceFloor);
+
+    this.envRT = pmrem.fromScene(envScene, 0.04);
+    this.scene.environment = this.envRT.texture;
+    this.scene.environmentIntensity = 0.72;
+    pmrem.dispose();
+  }
+
   setupLights() {
-    this.hemiLight = new THREE.HemisphereLight('#b9dcff', '#2d3b55', 0.95);
+    this.hemiLight = new THREE.HemisphereLight('#d6ebff', '#7a6352', 1.15);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight('#fff6e5', 1.85);
-    this.keyLight.position.set(6, 11, 7);
+    this.keyLight = new THREE.DirectionalLight('#ffe4b5', 2.25);
+    this.keyLight.position.set(8, 13, 9);
     this.keyLight.castShadow = true;
-    this.keyLight.shadow.mapSize.set(1024, 1024);
+    this.keyLight.shadow.mapSize.set(2048, 2048);
     this.keyLight.shadow.camera.near = 1;
-    this.keyLight.shadow.camera.far = 30;
-    const d = 7.5;
+    this.keyLight.shadow.camera.far = 40;
+    const d = 12;
     this.keyLight.shadow.camera.left = -d;
     this.keyLight.shadow.camera.right = d;
     this.keyLight.shadow.camera.top = d;
     this.keyLight.shadow.camera.bottom = -d;
-    this.keyLight.shadow.bias = -0.0008;
+    this.keyLight.shadow.bias = -0.0005;
+    this.keyLight.shadow.normalBias = 0.025;
     this.scene.add(this.keyLight);
 
-    this.rimLight = new THREE.DirectionalLight('#38bdf8', 0.7);
-    this.rimLight.position.set(-7, 5, -6);
+    // Soft front-left fill light so shaded sides never collapse to dark silhouettes
+    this.fillLight = new THREE.DirectionalLight('#a5d8ff', 0.8);
+    this.fillLight.position.set(-8, 6, 8);
+    this.scene.add(this.fillLight);
+
+    this.rimLight = new THREE.DirectionalLight('#fde68a', 0.9);
+    this.rimLight.position.set(-7, 6, -8);
     this.scene.add(this.rimLight);
 
-    // Overhead gritty bunker light for PS1 VHS mode
-    this.overheadSpot = new THREE.PointLight('#ffe5a3', 0, 14, 1.4);
-    this.overheadSpot.position.set(0, 3.3, 0.2);
+    // Overhead practical light for indoor bunker / workshop scenes
+    this.overheadSpot = new THREE.PointLight('#ffe09e', 0, 18, 1.3);
+    this.overheadSpot.position.set(0, 3.4, 0.2);
     this.scene.add(this.overheadSpot);
   }
 
@@ -132,7 +296,7 @@ export class TigadimensiEngine {
     const mat = new THREE.MeshBasicMaterial({
       color: '#fff5d6',
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.42,
     });
     for (let i = 0; i < 32; i++) {
       const m = new THREE.Mesh(geo, mat);
@@ -182,36 +346,47 @@ export class TigadimensiEngine {
     this.ps1Uniforms.uPs1Enabled.value = isPs1 ? 1.0 : 0.0;
 
     const env = this.storyboard?.environment || {};
+    const moodName = env.mood || (isPs1 ? 'bunker' : 'golden-hour');
+    const mood = MOOD_PRESETS[moodName] || MOOD_PRESETS['golden-hour'];
+
     if (isPs1) {
-      // digisalvation "PS1 Style Dark Street" moody charcoal fog + warm sodium/amber lamp + soft neon rim
-      const fogCol = env.ps1FogColor || '#151419';
-      this.scene.background = new THREE.Color(fogCol);
-      this.scene.fog = new THREE.FogExp2(fogCol, env.ps1FogDensity ?? 0.048);
-      this.hemiLight.intensity = 0.56;
-      this.hemiLight.color.set('#a89eb8');
-      this.hemiLight.groundColor.set('#221f24');
-      this.keyLight.intensity = 1.25;
-      this.keyLight.color.set('#ffd699');
-      this.rimLight.intensity = 0.65;
-      this.rimLight.color.set('#ff5e8a');
-      this.overheadSpot.intensity = 6.5;
-      this.overheadSpot.color.set('#ffcf7a');
-      this.renderer.toneMappingExposure = 1.05;
+      const fogCol = env.ps1FogColor || mood.fogColor;
+      const bgTop = env.ps1BgTop || fogCol;
+      const bgBottom = env.ps1BgBottom || fogCol;
+      this.scene.background = bgTop !== bgBottom ? makeSkyGradientTexture(bgTop, fogCol, bgBottom) : new THREE.Color(fogCol);
+      this.scene.fog = new THREE.FogExp2(fogCol, env.ps1FogDensity ?? mood.fogDensity ?? 0.032);
+      this.scene.environmentIntensity = 0.55;
+      this.hemiLight.intensity = mood.hemiIntensity;
+      this.hemiLight.color.set(mood.hemiSky);
+      this.hemiLight.groundColor.set(mood.hemiGround);
+      this.keyLight.intensity = mood.keyIntensity;
+      this.keyLight.color.set(mood.keyColor);
+      this.fillLight.intensity = mood.fillIntensity;
+      this.fillLight.color.set(mood.fillColor);
+      this.rimLight.intensity = mood.rimIntensity;
+      this.rimLight.color.set(mood.rimColor);
+      this.overheadSpot.intensity = moodName === 'bunker' || moodName === 'night-street' ? 11.0 : 4.5;
+      this.overheadSpot.color.set('#ffd68a');
+      this.vhsPost.uniforms.uExposure.value = env.exposure ?? mood.exposure ?? 1.24;
     } else {
-      // CG Boost Cubic Worlds warm golden-hour key vs. deep cool-teal shadow contrast
-      const bgTop = env.bgTop || '#1b2d42';
-      const bgBottom = env.bgBottom || '#0b1320';
-      this.scene.background = makeSkyGradientTexture(bgTop, bgBottom);
-      this.scene.fog = null;
-      this.hemiLight.intensity = 0.92;
-      this.hemiLight.color.set('#a8d8ff');
-      this.hemiLight.groundColor.set('#1f3444');
-      this.keyLight.intensity = 2.25;
-      this.keyLight.color.set('#ffe4b8');
-      this.rimLight.intensity = 0.88;
-      this.rimLight.color.set('#38bdf8');
-      this.overheadSpot.intensity = 0;
-      this.renderer.toneMappingExposure = 1.14;
+      const bgTop = env.bgTop || mood.bgTop;
+      const bgMid = env.bgMid || mood.bgMid;
+      const bgBottom = env.bgBottom || mood.bgBottom;
+      this.scene.background = makeSkyGradientTexture(bgTop, bgMid, bgBottom);
+      this.scene.fog = mood.fogDensity ? new THREE.FogExp2(env.fogColor || mood.fogColor, env.fogDensity ?? mood.fogDensity) : null;
+      this.scene.environmentIntensity = 0.85;
+      this.hemiLight.intensity = mood.hemiIntensity;
+      this.hemiLight.color.set(mood.hemiSky);
+      this.hemiLight.groundColor.set(mood.hemiGround);
+      this.keyLight.intensity = mood.keyIntensity;
+      this.keyLight.color.set(mood.keyColor);
+      this.fillLight.intensity = mood.fillIntensity;
+      this.fillLight.color.set(mood.fillColor);
+      this.rimLight.intensity = mood.rimIntensity;
+      this.rimLight.color.set(mood.rimColor);
+      this.overheadSpot.intensity = moodName === 'workshop' || moodName === 'bunker' ? 5.5 : 0;
+      this.overheadSpot.color.set('#fff0cc');
+      this.cubicPost.uniforms.uExposure.value = env.exposure ?? mood.exposure ?? 1.12;
     }
   }
 
@@ -554,8 +729,8 @@ export class TigadimensiEngine {
 
       this.cubicPost.uniforms.tDiffuse.value = this.cubicTarget.texture;
       this.cubicPost.uniforms.uResolution.value.set(this.width, this.height);
-      this.cubicPost.uniforms.uTiltShift.value = this.storyboard?.environment?.tiltShift ?? 0.85;
-      this.cubicPost.uniforms.uBloomStrength.value = this.storyboard?.environment?.bloom ?? 0.48;
+      this.cubicPost.uniforms.uTiltShift.value = this.storyboard?.environment?.tiltShift ?? 0.48;
+      this.cubicPost.uniforms.uBloomStrength.value = this.storyboard?.environment?.bloom ?? 0.38;
       this.cubicPost.uniforms.uFlash.value = fxState.flash;
       this.cubicPost.uniforms.uFlashColor.value.set(fxState.flashColor || '#fff0cc');
 
@@ -609,6 +784,7 @@ export class TigadimensiEngine {
   dispose() {
     this.ps1Target.dispose();
     this.cubicTarget.dispose();
+    if (this.envRT) this.envRT.dispose();
     this.renderer.dispose();
   }
 }

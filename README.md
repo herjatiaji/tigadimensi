@@ -11,15 +11,16 @@ Switch live between **two signature low-poly art styles** using the exact same c
 
 ## Visual Showcase
 
-| Blocky Isometric | Kevlar Cutaway + Bloom | Retro PS1 (Clean PS1) | AI Compound Synth + QA Gate |
-| :---: | :---: | :---: | :---: |
-| ![Blocky Isometric Hook](docs/demo-blocky-isometric.png) | ![Kevlar Weave Cutaway](docs/demo-kevlar-cutaway.png) | ![Demon Core Clean PS1](docs/demo-ps1-demon-core.png) | ![AI Compound Battery](docs/demo-ai-compound.png) |
+| Ballistics Range (Blocky Iso) | Kevlar Cutaway + HDR Bloom | 1946 Physics Bunker (Clean PS1) | Electronics Lab (`compound` 3D) | Deep Ocean Abyss (`deep_ocean`) |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Ballistics Range](docs/demo-blocky-isometric.png) | ![Kevlar Weave Cutaway](docs/demo-kevlar-cutaway.png) | ![Demon Core Clean PS1](docs/demo-ps1-demon-core.png) | ![Electronics Lab Workbench](docs/demo-ai-compound.png) | ![Deep Ocean Abyss](docs/demo-deep-ocean.png) |
 
 ---
 
 ## Key Features
 
-- **Dual 3D Art Styles in One Click:** Instantly toggle any storyboard between `Blocky Isometric` and `PS1 VHS` (with optional `Clean PS1` ↔ `VHS OSD` toggle).
+- **Dual 3D Art Styles in One Click:** Instantly toggle any storyboard between `Blocky Isometric` and `PS1 VHS` (with optional `Clean PS1` ↔ `VHS OSD` toggle), backed by **HDR HalfFloat rendering, ACES Filmic tone mapping, sRGB gamma correction, and procedural PMREM Studio IBL reflections**.
+- **6 Built-In Contextual 3D Environments:** Every video automatically sets a grounded, full-world environment matched to the topic (never a blank void) — `ballistics_range`, `lab_room`, `electronics_lab`, `deep_ocean`, `woodland_diorama`, and `urban_street` — paired with 6 atmospheric lighting moods (`golden-hour`, `workshop`, `daylight`, `bunker`, `deep-sea`, `night-street`).
 - **Ultra Token-Efficient JSON Scene DSL (~3.6×–8× fewer tokens than raw Three.js / Blender codegen):**
   - Instead of asking an LLM to write 400+ lines of fragile Three.js or Blender Python (`bpy`) code per video, every 3D Short is defined by a compact declarative JSON storyboard (`~1,300–2,000` tokens total).
   - Includes a **`compound`** entity builder so an LLM can assemble *any* custom low-poly topic object (lithium battery, submarine, organ, engine, rocket) from micro-beveled parts in a few JSON lines.
@@ -104,7 +105,8 @@ tigadimensi/
 │   ├── App.jsx               # 3-column Web Studio UI (Beats, 9:16 Viewport, AI Gen / JSON / Prompt)
 │   ├── styles.css            # Studio dark UI theme
 │   └── engine/
-│       ├── TigadimensiEngine.js # Deterministic dual-camera & dual-style Three.js rendering engine
+│       ├── TigadimensiEngine.js # Deterministic dual-camera, PMREM IBL & HDR Three.js rendering engine
+│       ├── environments.js   # 6 rich contextual 3D worlds (range, bunker, electronics lab, abyss, woodland, street)
 │       ├── entities.js       # Procedural low-poly models, articulated rigs & compound part builder
 │       ├── ps1Shaders.js     # PS1 vertex-snap patch, Clean PS1 bloom pass & isometric Tilt-Shift/Bloom
 │       ├── overlayRenderer.js# 9:16 kinetic word-by-word subtitles, 3D-projected callouts & VHS OSD

@@ -34,15 +34,24 @@ ANTI-AMATEUR 3D RULES:
 - Build ANY custom topic object cleanly using type "compound" with 3-8 compact parts!
 
 ENTITY TYPES:
-- diorama_stage, lab_room, cubic_tree, blocky_human (props: shirt, pants, vest, labCoat, glasses)
-- pistol, bullet, kevlar_weave, demon_core, geiger_counter, shockwave, arrow_3d, particles, box, cylinder, sphere, cone
+- CONTEXTUAL ENVIRONMENTS (ALWAYS pick the 1 environment that matches the topic — never leave an empty void!):
+  ballistics_range (tactical shooting range, sandbags, trees, hazard wall)
+  electronics_lab (sunlit workshop desk, green ESD mat, 4.2V power supply, multimeter, desk lamp)
+  lab_room (1946 physics bunker, chalkboard, oscilloscope, neutron bricks, radiation sign)
+  deep_ocean (seabed ridges, underwater god-rays, deep blue abyss)
+  woodland_diorama (sunlit timber deck, glowing cabin window, pine forest clearing)
+  urban_street (late-night backstreet alley, pink neon sign, sodium streetlamp, vending machine)
+  diorama_stage (fallback modular plinth)
+- CHARACTERS & PROPS: blocky_human (props: shirt, pants, vest, labCoat, glasses), cubic_tree, pistol, bullet, kevlar_weave, demon_core, geiger_counter, shockwave, arrow_3d, particles, box, cylinder, sphere, cone
 - compound: { id, type:"compound", pos:[x,y,z], props:{ parts:[ { shape:"box"|"cylinder"|"sphere"|"cone", pos:[x,y,z], rot:[rx,ry,rz], size:[w,h,d], color:"#hex", emissive:"#hex", emissiveIntensity:0..3 } ] } }
+
+ENVIRONMENT MOODS ("environment.mood"): golden-hour | workshop | daylight | bunker | deep-sea | night-street.
 
 ACTIONS (from/to 0..1): show, hide, pop_in, move_to(fromPos,toPos), rotate_to(fromRot,toRot), scale_to(fromScale,toScale), pose(idle|aim|recoil|hold_screwdriver|slip_panic|shield_eyes|present), pulse, burst, shake(strength), glitch(strength), flash(strength,color), dip_black.
 SFX: whoosh, pop, snap, gunshot, impact, metallic_clink, geiger, blue_flash, tension_drone.
 
 JSON SHAPE:
-{"id":"slug","title":"...","title_en":"...","style":"${style}","language":"${language}","fps":30,"vhsDate":"MAY 21 1997","vhsTapeLabel":"ARCHIVE #01","environment":{"bgTop":"#1b2e4f","bgBottom":"#0c1426","ps1FogColor":"#151419","ps1FogDensity":0.045},"entities":[...],"scenes":[{"id":"hook","duration":4.2,"narration":"...","narration_en":"...","camera":{"pos":[5.8,4.8,6],"target":[0,1.2,0],"ps1Pos":[2.4,2.1,4.2],"ps1Target":[0,1.2,0],"zoom":0.85,"move":"slow-zoom-in"},"show":[],"hide":[],"sfx":[{"at":0.1,"type":"whoosh","volume":0.5}],"callouts":[{"text":"LABEL","pos":[0,2.2,0],"from":0.15,"to":0.95,"color":"#38bdf8"}],"actions":[...]}]}`;
+{"id":"slug","title":"...","title_en":"...","style":"${style}","language":"${language}","fps":30,"vhsDate":"MAY 21 1997","vhsTapeLabel":"ARCHIVE #01","environment":{"mood":"golden-hour"},"entities":[{"id":"env","type":"ballistics_range","pos":[0,0,0]},...],"scenes":[{"id":"hook","duration":4.2,"narration":"...","narration_en":"...","camera":{"pos":[5.8,4.8,6],"target":[0,1.2,0],"ps1Pos":[2.4,2.1,4.2],"ps1Target":[0,1.2,0],"zoom":0.85,"move":"slow-zoom-in"},"show":[],"hide":[],"sfx":[{"at":0.1,"type":"whoosh","volume":0.5}],"callouts":[{"text":"LABEL","pos":[0,2.2,0],"from":0.15,"to":0.95,"color":"#38bdf8"}],"actions":[...]}]}`;
 }
 
 /**
@@ -214,14 +223,39 @@ export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometr
   const tLower = cleanTopic.toLowerCase();
 
   // Rich built-in compound assembly for battery / thermal runaway, or universal mechanical cutaway!
-  const isBattery = /baterai|battery|lithium|paku|hp|phone|meledak|explode/.test(tLower);
-  const isSub = /kapal selam|submarine|implos|titan|laut|ocean/.test(tLower);
+  const isBattery = /baterai|battery|lithium|paku|hp|phone|meledak|explode|circuit|chip|charger/.test(tLower);
+  const isSub = /kapal selam|submarine|implos|titan|laut|ocean|deep|sea|water/.test(tLower);
+  const isStreet = /street|alley|city|night|car|police|crime|mystery|urban/.test(tLower);
+  const isLab = /nuclear|radiation|lab|experiment|chemical|acid|bunker|reactor/.test(tLower);
+  const isRange = /gun|bullet|vest|armor|tank|bomb|missile|blast/.test(tLower);
+
+  const envType = isBattery
+    ? 'electronics_lab'
+    : isSub
+      ? 'deep_ocean'
+      : isStreet
+        ? 'urban_street'
+        : isLab
+          ? 'lab_room'
+          : isRange
+            ? 'ballistics_range'
+            : 'woodland_diorama';
+
+  const envMood = isBattery
+    ? 'workshop'
+    : isSub
+      ? 'deep-sea'
+      : isStreet
+        ? 'night-street'
+        : isLab
+          ? 'bunker'
+          : 'golden-hour';
 
   const heroCompound = isBattery
     ? {
         id: 'subject',
         type: 'compound',
-        pos: [0, 1.1, 0],
+        pos: [0, 0.22, 0],
         props: {
           parts: [
             { shape: 'box', pos: [0, 0, 0], size: [1.5, 0.32, 2.3], color: '#334155', metalness: 0.5 },
@@ -265,12 +299,12 @@ export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometr
     ? {
         id: 'trigger',
         type: 'compound',
-        pos: [0, 3.0, 0],
+        pos: [0, 2.15, 0],
         props: {
           parts: [
-            { shape: 'cylinder', pos: [0, 0, 0], size: [0.06, 1.2, 0.06], color: '#cbd5e1', metalness: 0.85 },
-            { shape: 'cylinder', pos: [0, 0.62, 0], size: [0.18, 0.08, 0.18], color: '#94a3b8', metalness: 0.8 },
-            { shape: 'cone', pos: [0, -0.72, 0], rot: [3.14, 0, 0], size: [0.06, 0.26, 0.06], color: '#e2e8f0', metalness: 0.9 },
+            { shape: 'cylinder', pos: [0, 0, 0], size: [0.065, 1.2, 0.065], color: '#475569', metalness: 0.85 },
+            { shape: 'cylinder', pos: [0, 0.62, 0], size: [0.19, 0.08, 0.19], color: '#334155', metalness: 0.85 },
+            { shape: 'cone', pos: [0, -0.72, 0], rot: [3.14, 0, 0], size: [0.065, 0.26, 0.065], color: '#64748b', metalness: 0.9 },
           ],
         },
       }
@@ -296,14 +330,10 @@ export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometr
     vhsDate: 'DEC 17 1997',
     vhsTapeLabel: 'CASE #099',
     environment: {
-      bgTop: '#1b2e4f',
-      bgBottom: '#0c1426',
-      ps1FogColor: '#151419',
-      ps1FogDensity: 0.042,
+      mood: envMood,
     },
     entities: [
-      { id: 'stage', type: 'diorama_stage', pos: [0, 0, 0], props: { width: 7.4, depth: 5.4, accentColor: '#f59e0b' } },
-      { id: 'tree_l', type: 'cubic_tree', pos: [-3.0, 0, -1.9], scale: 0.85, props: { seed: 31 } },
+      { id: 'stage', type: envType, pos: [0, 0, 0] },
       heroCompound,
       triggerProp,
       { id: 'wave', type: 'shockwave', pos: [0, 1.25, 0], rot: [1.57, 0, 0], props: { color: '#f97316', maxScale: 4.5 }, visible: false },
@@ -320,7 +350,7 @@ export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometr
         narration_en: `What actually happens in ${cleanTopic}? Most people get the real mechanism completely wrong.`,
         camera: { pos: [5.6, 4.8, 5.8], target: [0, 1.2, 0], ps1Pos: [2.5, 2.2, 4.2], ps1Target: [0, 1.2, 0], zoom: 0.9, move: 'slow-zoom-in' },
         sfx: [{ at: 0.08, type: 'whoosh', volume: 0.5 }],
-        callouts: [{ text: titleId.toUpperCase(), pos: [0, 2.4, 0], from: 0.15, to: 0.95, color: '#38bdf8' }],
+        callouts: [{ text: isSub ? 'PRESSURE HULL' : isBattery ? 'LITHIUM-ION CELL' : 'CORE MECHANISM', pos: [0, 2.4, 0], from: 0.15, to: 0.95, color: '#38bdf8' }],
         actions: [
           { target: 'subject', anim: 'pop_in', from: 0, to: 0.35 },
           { target: 'trigger', anim: 'pop_in', from: 0.35, to: 0.65 },
@@ -337,7 +367,7 @@ export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometr
         sfx: [{ at: 0.12, type: 'tension_drone', volume: 0.45 }],
         callouts: [{ text: 'PRESSURE POINT', pos: [0, 2.15, 0], from: 0.2, to: 0.9, color: '#facc15' }],
         actions: [
-          { target: 'trigger', anim: 'move_to', from: 0.1, to: 0.85, fromPos: triggerProp.pos, toPos: isBattery ? [0, 1.9, 0] : [-1.25, 1.35, 0], ease: 'inOutCubic' },
+          { target: 'trigger', anim: 'move_to', from: 0.1, to: 0.85, fromPos: triggerProp.pos, toPos: isBattery ? [0, 1.1, 0] : [-1.25, 1.35, 0], ease: 'inOutCubic' },
           { anim: 'dip_black', from: 0.88, to: 1.0 },
         ],
       },
@@ -356,11 +386,11 @@ export function buildOfflineCuriosityStoryboard({ topic, style = 'blocky-isometr
         ],
         callouts: [{ text: 'CHAIN REACTION!', pos: [0, 2.35, 0], from: 0.18, to: 0.95, color: '#ef4444' }],
         actions: [
-          { target: 'trigger', anim: 'move_to', from: 0, to: 0.22, fromPos: isBattery ? [0, 1.9, 0] : [-1.25, 1.35, 0], toPos: isBattery ? [0, 1.35, 0] : [-0.4, 1.35, 0], ease: 'outExpo' },
+          { target: 'trigger', anim: 'move_to', from: 0, to: 0.22, fromPos: isBattery ? [0, 1.1, 0] : [-1.25, 1.35, 0], toPos: isBattery ? [0, 0.52, 0] : [-0.4, 1.35, 0], ease: 'outExpo' },
           { target: 'wave', anim: 'pulse', from: 0.18, to: 0.92 },
           { target: 'sparks', anim: 'burst', from: 0.18, to: 0.9 },
           { anim: 'shake', from: 0.18, to: 0.55, strength: 0.28 },
-          { anim: 'flash', from: 0.18, to: 0.45, strength: 0.72, color: '#ff8833' },
+          { anim: 'flash', from: 0.18, to: 0.45, strength: 0.38, color: '#ff8833' },
           { anim: 'glitch', from: 0.18, to: 0.6, strength: 0.7 },
         ],
       },

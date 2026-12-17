@@ -12,10 +12,12 @@
   "vhsDate": "MAY 21 1946",
   "vhsTapeLabel": "LOS ALAMOS #046",
   "environment": {
-    "bgTop": "#1b2420",
-    "bgBottom": "#090d0b",
-    "ps1FogColor": "#151419",
-    "ps1FogDensity": 0.048
+    "mood": "bunker",
+    "bgTop": "#353c3d",
+    "bgMid": "#2b3032",
+    "bgBottom": "#1f2224",
+    "ps1FogColor": "#27282e",
+    "ps1FogDensity": 0.028
   },
   "entities": [
     {
@@ -204,7 +206,7 @@
         "ps1Target": [0, 1.45, -0.5],
         "zoom": 0.95,
         "fov": 56,
-        "move": "slow-zoom-out"
+        "move": "orbit-left"
       },
       "sfx": [
         { "at": 0.08, "type": "metallic_clink", "volume": 0.45 },
