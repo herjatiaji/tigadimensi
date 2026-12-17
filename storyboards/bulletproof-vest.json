@@ -1,0 +1,335 @@
+{
+  "id": "bulletproof-vest",
+  "title": "Cara Kerja Rompi Antipeluru",
+  "title_en": "How a Bulletproof Vest Works",
+  "style": "blocky-isometric",
+  "language": "id",
+  "voice_id": "id-ID-ArdiNeural",
+  "voice_en": "en-US-ChristopherNeural",
+  "rate": "+8%",
+  "fps": 30,
+  "vhsDate": "OCT 12 1998",
+  "vhsTapeLabel": "BALLISTICS #09",
+  "environment": {
+    "bgTop": "#1b2e4f",
+    "bgBottom": "#0c1426",
+    "ps1FogColor": "#0c1218",
+    "ps1FogDensity": 0.024
+  },
+  "entities": [
+    {
+      "id": "stage",
+      "type": "diorama_stage",
+      "pos": [0, 0, 0],
+      "props": {
+        "width": 7.6,
+        "depth": 5.4,
+        "topColor": "#334766",
+        "gridColor": "#374d73",
+        "accentColor": "#38bdf8"
+      }
+    },
+    {
+      "id": "tree_l",
+      "type": "cubic_tree",
+      "pos": [-3.1, 0, -2.0],
+      "scale": 0.9,
+      "props": { "seed": 11 }
+    },
+    {
+      "id": "tree_r",
+      "type": "cubic_tree",
+      "pos": [3.0, 0, -1.95],
+      "scale": 0.82,
+      "props": { "seed": 22 }
+    },
+    {
+      "id": "shooter",
+      "type": "blocky_human",
+      "pos": [-2.05, 0, 0],
+      "rot": [0, 1.57, 0],
+      "props": { "shirt": "#ef4444", "pants": "#1e293b", "hair": "#1f1916" }
+    },
+    {
+      "id": "pistol",
+      "type": "pistol",
+      "pos": [-1.28, 1.38, 0.04],
+      "rot": [0, 0, 0]
+    },
+    {
+      "id": "dummy",
+      "type": "blocky_human",
+      "pos": [1.9, 0, 0],
+      "rot": [0, -1.57, 0],
+      "props": { "shirt": "#3b82f6", "pants": "#1e293b", "vest": true, "vestColor": "#263242" }
+    },
+    {
+      "id": "bullet",
+      "type": "bullet",
+      "pos": [-1.25, 1.46, 0],
+      "scale": 1.35,
+      "visible": false
+    },
+    {
+      "id": "kevlar",
+      "type": "kevlar_weave",
+      "pos": [0.3, 1.45, 0],
+      "visible": false
+    },
+    {
+      "id": "impact_ring",
+      "type": "shockwave",
+      "pos": [0.35, 1.45, 0],
+      "rot": [0, 1.57, 0],
+      "props": { "color": "#f97316", "maxScale": 3.4 },
+      "visible": false
+    },
+    {
+      "id": "sparks",
+      "type": "particles",
+      "pos": [0.15, 1.45, 0],
+      "props": { "count": 28, "color": "#fde047", "gravity": -3.2, "size": 1.1, "seed": 404 },
+      "visible": false
+    },
+    {
+      "id": "arrow_up",
+      "type": "arrow_3d",
+      "pos": [0.42, 1.68, 0],
+      "rot": [0, 0, 1.57],
+      "props": { "color": "#38bdf8" },
+      "visible": false
+    },
+    {
+      "id": "arrow_down",
+      "type": "arrow_3d",
+      "pos": [0.42, 1.22, 0],
+      "rot": [0, 0, -1.57],
+      "props": { "color": "#38bdf8" },
+      "visible": false
+    },
+    {
+      "id": "arrow_front",
+      "type": "arrow_3d",
+      "pos": [0.42, 1.45, 0.25],
+      "rot": [0, -1.57, 0],
+      "props": { "color": "#38bdf8" },
+      "visible": false
+    },
+    {
+      "id": "arrow_back",
+      "type": "arrow_3d",
+      "pos": [0.42, 1.45, -0.25],
+      "rot": [0, 1.57, 0],
+      "props": { "color": "#38bdf8" },
+      "visible": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 4.4,
+      "narration": "Pernahkah kamu bertanya, bagaimana rompi tipis ini bisa menghentikan peluru secepat suara?",
+      "narration_en": "Ever wondered how a thin fabric vest can stop a speeding bullet?",
+      "camera": {
+        "pos": [6.4, 5.4, 6.8],
+        "target": [-0.05, 1.1, 0],
+        "ps1Pos": [0.6, 2.35, 6.2],
+        "ps1Target": [0, 1.15, 0],
+        "zoom": 0.72,
+        "move": "slow-zoom-in"
+      },
+      "sfx": [
+        { "at": 0.05, "type": "whoosh", "volume": 0.45 },
+        { "at": 0.52, "type": "gunshot", "volume": 0.7 }
+      ],
+      "callouts": [
+        { "text": "KEVLAR VEST", "pos": [1.9, 2.25, 0], "from": 0.15, "to": 0.95, "color": "#38bdf8" }
+      ],
+      "actions": [
+        { "target": "shooter", "anim": "pose", "pose": "aim", "from": 0, "to": 0.25 },
+        { "target": "dummy", "anim": "pop_in", "from": 0, "to": 0.22 },
+        { "target": "pistol", "anim": "muzzle_flash", "from": 0.52, "to": 0.68 },
+        { "anim": "shake", "from": 0.52, "to": 0.66, "strength": 0.22 },
+        { "anim": "flash", "from": 0.52, "to": 0.6, "strength": 0.45, "color": "#ffdd99" },
+        {
+          "target": "bullet",
+          "anim": "bullet_flight",
+          "from": 0.52,
+          "to": 0.98,
+          "fromPos": [-0.7, 1.46, 0],
+          "toPos": [0.95, 1.46, 0],
+          "ease": "outCubic",
+          "spinSpeed": 28,
+          "trail": 1
+        }
+      ]
+    },
+    {
+      "id": "bullet_speed",
+      "duration": 4.2,
+      "narration": "Saat peluru sembilan milimeter ditembakkan, kecepatannya menembus hampir empat ratus meter per detik.",
+      "narration_en": "When a nine-millimeter bullet fires, it rockets forward at nearly four hundred meters per second.",
+      "camera": {
+        "pos": [2.4, 2.5, 4.8],
+        "target": [0.9, 1.45, 0],
+        "ps1Pos": [0.5, 1.6, 2.5],
+        "ps1Target": [1.0, 1.45, 0],
+        "zoom": 1.65,
+        "move": "pan-right"
+      },
+      "sfx": [
+        { "at": 0.08, "type": "whoosh", "volume": 0.5 },
+        { "at": 0.3, "type": "pop", "volume": 0.45 }
+      ],
+      "callouts": [
+        { "text": "9MM • 380 M/S", "pos": [1.2, 1.85, 0], "from": 0.22, "to": 0.95, "color": "#f97316" }
+      ],
+      "actions": [
+        {
+          "target": "bullet",
+          "anim": "bullet_flight",
+          "from": 0,
+          "to": 1,
+          "fromPos": [0.55, 1.46, 0],
+          "toPos": [1.65, 1.46, 0],
+          "ease": "linear",
+          "spinSpeed": 35,
+          "trail": 1
+        }
+      ]
+    },
+    {
+      "id": "kevlar_cutaway",
+      "duration": 5.0,
+      "narration": "Begitu menghantam rompi, peluru menabrak puluhan lapis serat Kevlar yang dianyam rapat seperti jaring baja.",
+      "narration_en": "The moment it hits, the bullet slams into dozens of tightly woven Kevlar fibers acting like a super-strong net.",
+      "hide": ["shooter", "pistol", "dummy", "tree_l", "tree_r"],
+      "show": ["kevlar", "bullet", "impact_ring", "sparks"],
+      "camera": {
+        "pos": [-3.9, 3.2, 4.6],
+        "target": [0.25, 1.45, 0],
+        "ps1Pos": [-2.5, 2.0, 3.3],
+        "ps1Target": [0.25, 1.45, 0],
+        "zoom": 1.28,
+        "move": "dolly-in"
+      },
+      "sfx": [
+        { "at": 0.04, "type": "pop", "volume": 0.5 },
+        { "at": 0.34, "type": "impact", "volume": 0.8 }
+      ],
+      "callouts": [
+        { "text": "KEVLAR ARAMID WEAVE", "pos": [0.3, 2.7, 0], "from": 0.08, "to": 0.95, "color": "#eab308" }
+      ],
+      "actions": [
+        { "target": "kevlar", "anim": "pop_in", "from": 0, "to": 0.22 },
+        {
+          "target": "bullet",
+          "anim": "bullet_flight",
+          "from": 0.1,
+          "to": 0.72,
+          "fromPos": [-2.2, 1.45, 0],
+          "toPos": [0.55, 1.45, 0],
+          "ease": "outExpo",
+          "spinSpeed": 22,
+          "flattenFrom": 0,
+          "flatten": 0.65,
+          "trail": 0.7
+        },
+        {
+          "target": "kevlar",
+          "anim": "kevlar_impact",
+          "from": 0.34,
+          "to": 0.95,
+          "depthFrom": 0,
+          "depthTo": 0.78,
+          "waveFrom": 0,
+          "waveTo": 0.95,
+          "ease": "outCubic"
+        },
+        { "target": "impact_ring", "anim": "pulse", "from": 0.34, "to": 0.95 },
+        { "target": "sparks", "anim": "burst", "from": 0.34, "to": 0.9 },
+        { "anim": "shake", "from": 0.34, "to": 0.6, "strength": 0.28 },
+        { "anim": "glitch", "from": 0.34, "to": 0.55, "strength": 0.55 }
+      ]
+    },
+    {
+      "id": "energy_dispersion",
+      "duration": 5.0,
+      "narration": "Jaring serat ini menangkap ujung peluru, memipihkannya, lalu menyebarkan energi benturan ke seluruh permukaan rompi.",
+      "narration_en": "These fibers catch the bullet, flatten its nose, and spread the kinetic energy across the entire vest.",
+      "show": ["kevlar", "bullet", "arrow_up", "arrow_down", "arrow_front", "arrow_back"],
+      "camera": {
+        "pos": [-3.7, 3.0, 4.4],
+        "target": [0.35, 1.45, 0],
+        "ps1Pos": [-2.7, 1.85, 3.2],
+        "ps1Target": [0.35, 1.45, 0],
+        "zoom": 1.32,
+        "move": "orbit-left"
+      },
+      "sfx": [
+        { "at": 0.15, "type": "pop", "volume": 0.45 },
+        { "at": 0.35, "type": "whoosh", "volume": 0.5 }
+      ],
+      "callouts": [
+        { "text": "ENERGY DISPERSION", "pos": [0.4, 2.75, 0], "from": 0.15, "to": 0.95, "color": "#38bdf8" }
+      ],
+      "actions": [
+        {
+          "target": "bullet",
+          "anim": "bullet_flight",
+          "from": 0,
+          "to": 1,
+          "fromPos": [0.55, 1.45, 0],
+          "toPos": [0.68, 1.45, 0],
+          "spinSpeed": 3,
+          "flattenFrom": 0.65,
+          "flatten": 1.0,
+          "trail": 0
+        },
+        {
+          "target": "kevlar",
+          "anim": "kevlar_impact",
+          "from": 0,
+          "to": 1,
+          "depthFrom": 0.78,
+          "depthTo": 0.52,
+          "waveFrom": 0.2,
+          "waveTo": 1.0,
+          "ease": "inOutCubic"
+        },
+        { "target": "arrow_up", "anim": "pop_in", "from": 0.18, "to": 0.38 },
+        { "target": "arrow_down", "anim": "pop_in", "from": 0.22, "to": 0.42 },
+        { "target": "arrow_front", "anim": "pop_in", "from": 0.26, "to": 0.46 },
+        { "target": "arrow_back", "anim": "pop_in", "from": 0.3, "to": 0.5 }
+      ]
+    },
+    {
+      "id": "aftermath",
+      "duration": 4.4,
+      "narration": "Kamu memang tetap bisa memar hebat, tapi peluru itu gagal menembus tubuhmu.",
+      "narration_en": "You will still get a serious bruise, but the bullet never pierces your body.",
+      "hide": ["kevlar", "bullet", "arrow_up", "arrow_down", "arrow_front", "arrow_back", "impact_ring", "sparks"],
+      "show": ["shooter", "pistol", "dummy", "tree_l", "tree_r"],
+      "camera": {
+        "pos": [6.0, 5.1, 6.0],
+        "target": [1.3, 1.15, 0],
+        "ps1Pos": [3.5, 2.2, 4.4],
+        "ps1Target": [2.0, 1.15, 0],
+        "zoom": 1.12,
+        "move": "slow-zoom-out"
+      },
+      "sfx": [
+        { "at": 0.05, "type": "snap", "volume": 0.5 },
+        { "at": 0.25, "type": "pop", "volume": 0.5 }
+      ],
+      "callouts": [
+        { "text": "IMPACT ABSORBED ✓", "pos": [2.1, 2.35, 0], "from": 0.25, "to": 0.98, "color": "#22c55e" }
+      ],
+      "actions": [
+        { "target": "dummy", "anim": "pose", "pose": "recoil", "from": 0, "to": 0.38, "ease": "outCubic" },
+        { "target": "dummy", "anim": "move_to", "from": 0, "to": 0.45, "fromPos": [1.9, 0, 0], "toPos": [2.25, 0, 0], "ease": "outCubic" },
+        { "target": "dummy", "anim": "pose", "pose": "present", "from": 0.55, "to": 0.95, "ease": "inOutCubic" }
+      ]
+    }
+  ]
+}

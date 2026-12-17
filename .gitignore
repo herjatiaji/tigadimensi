@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Generated media & caches (keep folder structure clean in Git)
+exports/*.mp4
+exports/*.webm
+server/tts-cache/*
+server/tmp/*
+!exports/.gitkeep
+!server/tts-cache/.gitkeep
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

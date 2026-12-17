@@ -1,0 +1,225 @@
+{
+  "id": "demon-core",
+  "title": "Insiden Demon Core 1946",
+  "title_en": "The Demon Core Incident (1946)",
+  "style": "ps1-vhs",
+  "language": "id",
+  "voice_id": "id-ID-ArdiNeural",
+  "voice_en": "en-US-ChristopherNeural",
+  "rate": "+6%",
+  "fps": 30,
+  "vhsDate": "MAY 21 1946",
+  "vhsTapeLabel": "LOS ALAMOS #046",
+  "environment": {
+    "bgTop": "#1b2420",
+    "bgBottom": "#090d0b",
+    "ps1FogColor": "#151419",
+    "ps1FogDensity": 0.048
+  },
+  "entities": [
+    {
+      "id": "lab",
+      "type": "lab_room",
+      "pos": [0, 0, 0]
+    },
+    {
+      "id": "core",
+      "type": "demon_core",
+      "pos": [0, 1.13, 0],
+      "rot": [0, 0.35, 0]
+    },
+    {
+      "id": "scientist",
+      "type": "blocky_human",
+      "pos": [0.15, 0, -1.25],
+      "rot": [0, 0.08, 0],
+      "props": {
+        "labCoat": true,
+        "pants": "#292e2b",
+        "hair": "#2a2018",
+        "glasses": true
+      }
+    },
+    {
+      "id": "geiger",
+      "type": "geiger_counter",
+      "pos": [-0.82, 1.13, 0.35],
+      "rot": [0, 0.45, 0]
+    },
+    {
+      "id": "rad_wave_1",
+      "type": "shockwave",
+      "pos": [0, 1.78, 0],
+      "rot": [1.57, 0, 0],
+      "props": { "color": "#22d3ee", "maxScale": 6.8 },
+      "visible": false
+    },
+    {
+      "id": "rad_wave_2",
+      "type": "shockwave",
+      "pos": [0, 1.78, 0],
+      "rot": [0.3, 0.4, 0],
+      "props": { "color": "#67e8f9", "maxScale": 6.2 },
+      "visible": false
+    },
+    {
+      "id": "ion_sparks",
+      "type": "particles",
+      "pos": [0, 1.78, 0],
+      "props": { "count": 32, "color": "#38e8ff", "gravity": 0.15, "upward": 0.1, "size": 1.15, "seed": 1946 },
+      "visible": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 4.9,
+      "narration": "Pada tahun seribu sembilan ratus empat puluh enam, seorang ilmuwan melakukan eksperimen nuklir paling nekat hanya dengan sebuah obeng.",
+      "narration_en": "In nineteen forty-six, a physicist performed a deadly nuclear experiment using nothing but a flathead screwdriver.",
+      "camera": {
+        "pos": [5.4, 4.6, 5.4],
+        "target": [0, 1.45, -0.2],
+        "ps1Pos": [2.8, 2.35, 3.65],
+        "ps1Target": [0, 1.55, -0.2],
+        "zoom": 1.0,
+        "fov": 50,
+        "move": "slow-zoom-in"
+      },
+      "sfx": [
+        { "at": 0.04, "type": "tension_drone", "volume": 0.5 },
+        { "at": 0.55, "type": "geiger", "volume": 0.25 }
+      ],
+      "callouts": [
+        { "text": "DEMON CORE • 1946", "pos": [0, 2.45, 0], "from": 0.18, "to": 0.95, "color": "#5eead4" }
+      ],
+      "actions": [
+        { "target": "scientist", "anim": "pose", "pose": "hold_screwdriver", "from": 0, "to": 0.3 },
+        { "target": "core", "anim": "demon_core", "from": 0, "to": 1, "gapFrom": 0.42, "gapTo": 0.35, "slipFrom": 0, "slipTo": 0, "critFrom": 0.02, "critTo": 0.06 },
+        { "target": "geiger", "anim": "geiger", "from": 0, "to": 1, "fromLevel": 0.12, "toLevel": 0.28 }
+      ]
+    },
+    {
+      "id": "the_gap",
+      "duration": 5.0,
+      "narration": "Ia menahan dua kubah berilium agar tidak menutup sempurna, karena celah tipis inilah satu-satunya penghalang reaksi nuklir.",
+      "narration_en": "He held two beryllium domes slightly apart. That tiny gap was the only thing stopping a nuclear chain reaction.",
+      "camera": {
+        "pos": [3.5, 2.9, 3.5],
+        "target": [0.1, 1.72, 0.05],
+        "ps1Pos": [1.45, 1.98, 1.85],
+        "ps1Target": [0.08, 1.72, 0.05],
+        "zoom": 1.65,
+        "fov": 44,
+        "move": "orbit-right"
+      },
+      "sfx": [
+        { "at": 0.1, "type": "tension_drone", "volume": 0.45 },
+        { "at": 0.45, "type": "geiger", "volume": 0.38 }
+      ],
+      "callouts": [
+        { "text": "PLUTONIUM-239 • 6.2 KG", "pos": [0, 2.25, 0], "from": 0.12, "to": 0.58, "color": "#fde047" },
+        { "text": "HELD BY SCREWDRIVER", "pos": [0.55, 1.95, 0.35], "from": 0.52, "to": 0.96, "color": "#f97316" }
+      ],
+      "actions": [
+        { "target": "scientist", "anim": "pose", "pose": "hold_screwdriver", "from": 0, "to": 1 },
+        { "target": "core", "anim": "demon_core", "from": 0, "to": 1, "gapFrom": 0.35, "gapTo": 0.22, "slipFrom": 0, "slipTo": 0.06, "critFrom": 0.06, "critTo": 0.14 },
+        { "target": "geiger", "anim": "geiger", "from": 0, "to": 1, "fromLevel": 0.28, "toLevel": 0.48 }
+      ]
+    },
+    {
+      "id": "the_slip",
+      "duration": 4.4,
+      "narration": "Tiba-tiba, obeng itu tergelincir, dan kubah logam berat tersebut jatuh menutup inti plutonium secara penuh.",
+      "narration_en": "Suddenly, the screwdriver slipped, and the heavy metal dome slammed completely shut over the plutonium core.",
+      "camera": {
+        "pos": [3.2, 2.7, 3.3],
+        "target": [0.15, 1.72, 0.1],
+        "ps1Pos": [1.35, 1.85, 1.75],
+        "ps1Target": [0.12, 1.72, 0.1],
+        "zoom": 1.75,
+        "fov": 42,
+        "move": "dolly-in"
+      },
+      "sfx": [
+        { "at": 0.22, "type": "metallic_clink", "volume": 0.8 },
+        { "at": 0.44, "type": "impact", "volume": 0.9 }
+      ],
+      "callouts": [
+        { "text": "SCREWDRIVER SLIP!", "pos": [0.65, 2.05, 0.4], "from": 0.2, "to": 0.72, "color": "#ef4444" }
+      ],
+      "actions": [
+        { "target": "core", "anim": "demon_core", "from": 0.18, "to": 0.55, "gapFrom": 0.22, "gapTo": 0.0, "slipFrom": 0.06, "slipTo": 1.0, "critFrom": 0.14, "critTo": 0.55, "ease": "inCubic" },
+        { "target": "scientist", "anim": "pose", "pose": "slip_panic", "from": 0.25, "to": 0.6, "ease": "outCubic" },
+        { "target": "geiger", "anim": "geiger", "from": 0.4, "to": 0.95, "fromLevel": 0.5, "toLevel": 1.0 },
+        { "anim": "shake", "from": 0.44, "to": 0.72, "strength": 0.24 },
+        { "anim": "glitch", "from": 0.44, "to": 0.85, "strength": 0.75 }
+      ]
+    },
+    {
+      "id": "blue_flash",
+      "duration": 5.0,
+      "narration": "Seketika, ruangan meledak dalam kilatan cahaya biru menyilaukan saat gelombang radiasi mematikan menembus tubuhnya.",
+      "narration_en": "Instantly, a blinding flash of blue light filled the room as a lethal wave of ionizing radiation tore through him.",
+      "show": ["rad_wave_1", "rad_wave_2", "ion_sparks"],
+      "camera": {
+        "pos": [4.8, 3.8, 5.0],
+        "target": [-0.15, 1.65, -0.1],
+        "ps1Pos": [2.35, 2.15, 3.65],
+        "ps1Target": [-0.15, 1.65, -0.1],
+        "zoom": 1.12,
+        "fov": 58,
+        "move": "slow-zoom-out"
+      },
+      "sfx": [
+        { "at": 0.03, "type": "blue_flash", "volume": 0.88 },
+        { "at": 0.12, "type": "geiger", "volume": 0.75 }
+      ],
+      "callouts": [
+        { "text": "SUPERCRITICAL • BLUE FLASH", "pos": [0, 2.55, 0], "from": 0.1, "to": 0.95, "color": "#38e8ff" }
+      ],
+      "actions": [
+        { "target": "core", "anim": "demon_core", "from": 0, "to": 1, "gapFrom": 0.0, "gapTo": 0.0, "slipFrom": 1, "slipTo": 1, "critFrom": 1.0, "critTo": 0.85 },
+        { "target": "scientist", "anim": "pose", "pose": "shield_eyes", "from": 0, "to": 0.28 },
+        { "target": "scientist", "anim": "move_to", "from": 0.05, "to": 0.7, "fromPos": [0.15, 0, -1.25], "toPos": [0.25, 0, -1.85], "ease": "outCubic" },
+        { "target": "geiger", "anim": "geiger", "from": 0, "to": 1, "fromLevel": 1.0, "toLevel": 1.0 },
+        { "target": "rad_wave_1", "anim": "pulse", "from": 0.04, "to": 0.92 },
+        { "target": "rad_wave_2", "anim": "pulse", "from": 0.14, "to": 0.98 },
+        { "target": "ion_sparks", "anim": "burst", "from": 0.04, "to": 0.9 },
+        { "anim": "flash", "from": 0.02, "to": 0.62, "strength": 0.92, "color": "#44e5ff" },
+        { "anim": "shake", "from": 0.02, "to": 0.55, "strength": 0.34 },
+        { "anim": "glitch", "from": 0.02, "to": 0.85, "strength": 1.0 }
+      ]
+    },
+    {
+      "id": "aftermath",
+      "duration": 5.0,
+      "narration": "Meski ia berhasil menepis kubah itu dalam satu detik, ia telah menerima dosis radiasi fatal dan meninggal sembilan hari kemudian.",
+      "narration_en": "Even though he knocked the dome off within a second, he absorbed a lethal radiation dose and died nine days later.",
+      "hide": ["rad_wave_1", "rad_wave_2", "ion_sparks"],
+      "camera": {
+        "pos": [6.2, 5.2, 6.2],
+        "target": [0, 1.4, -0.5],
+        "ps1Pos": [3.5, 3.25, 4.1],
+        "ps1Target": [0, 1.45, -0.5],
+        "zoom": 0.95,
+        "fov": 56,
+        "move": "slow-zoom-out"
+      },
+      "sfx": [
+        { "at": 0.08, "type": "metallic_clink", "volume": 0.45 },
+        { "at": 0.25, "type": "tension_drone", "volume": 0.5 },
+        { "at": 0.4, "type": "geiger", "volume": 0.35 }
+      ],
+      "callouts": [
+        { "text": "LETHAL DOSE • 9 DAYS", "pos": [0.25, 2.35, -1.9], "from": 0.22, "to": 0.98, "color": "#ef4444" }
+      ],
+      "actions": [
+        { "target": "core", "anim": "demon_core", "from": 0, "to": 0.3, "gapFrom": 0.0, "gapTo": 1.05, "slipFrom": 1, "slipTo": 1, "critFrom": 0.5, "critTo": 0.04 },
+        { "target": "scientist", "anim": "pose", "pose": "recoil", "from": 0, "to": 0.6 },
+        { "target": "scientist", "anim": "move_to", "from": 0, "to": 0.8, "fromPos": [0.25, 0, -1.85], "toPos": [0.35, 0, -2.25], "ease": "outCubic" },
+        { "target": "geiger", "anim": "geiger", "from": 0, "to": 1, "fromLevel": 0.8, "toLevel": 0.35 },
+        { "anim": "glitch", "from": 0.0, "to": 0.35, "strength": 0.45 }
+      ]
+    }
+  ]
+}
