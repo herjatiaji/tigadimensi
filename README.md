@@ -4,16 +4,16 @@
 
 Switch live between **two signature low-poly art styles** using the exact same compact JSON storyboard format:
 
-1. **`blocky-isometric` (*Cubic Worlds* Style)** — Inspired by CG Boost's *"Coffee Break"*: micro-beveled cubes (`RoundedBoxGeometry`), slender miniature figurines with articulated limbs, handcrafted staggered diorama tiles, floating sunlit dust motes, warm golden-hour key light vs. cool shadows, **Emissive Bloom**, and **Tilt-Shift Miniature Depth of Field**.
-2. **`ps1-vhs` (*Clean PS1* Style + Optional VHS OSD)** — Inspired by *digisalvation's "PS1 Style Dark Street"*: true low-resolution un-antialiased `216×384` nearest-neighbor pixel rendering, smooth emissive bloom over chunky aliased silhouettes, lifted charcoal-vintage shadows, plus a 1-click toggle for classic **VHS Camcorder OSD & CRT scanlines**.
+1. **`blocky-isometric` (Blocky Isometric Diorama)** — Micro-beveled cubes (`RoundedBoxGeometry`), slender miniature figurines with articulated limbs, handcrafted staggered diorama tiles, floating sunlit dust motes, warm key light vs. cool shadow fill, **Emissive Bloom**, and **Tilt-Shift Miniature Depth of Field**.
+2. **`ps1-vhs` (Retro PS1 / VHS)** — True low-resolution un-antialiased `216×384` nearest-neighbor pixel rendering, smooth emissive bloom over chunky aliased silhouettes, lifted charcoal-vintage shadows, plus a 1-click toggle for classic **VHS Camcorder OSD & CRT scanlines**.
 
 ---
 
 ## Visual Showcase
 
-| Blocky Isometric (*Cubic Worlds*) | Kevlar Cutaway + Bloom | Clean PS1 (*digisalvation* Style) | AI Compound Synth + QA Gate |
+| Blocky Isometric | Kevlar Cutaway + Bloom | Retro PS1 (Clean PS1) | AI Compound Synth + QA Gate |
 | :---: | :---: | :---: | :---: |
-| ![Blocky Isometric Hook](docs/demo-cubic-worlds.png) | ![Kevlar Weave Cutaway](docs/demo-kevlar-cutaway.png) | ![Demon Core Clean PS1](docs/demo-ps1-demon-core.png) | ![AI Compound Battery](docs/demo-ai-compound.png) |
+| ![Blocky Isometric Hook](docs/demo-blocky-isometric.png) | ![Kevlar Weave Cutaway](docs/demo-kevlar-cutaway.png) | ![Demon Core Clean PS1](docs/demo-ps1-demon-core.png) | ![AI Compound Battery](docs/demo-ai-compound.png) |
 
 ---
 
@@ -86,8 +86,8 @@ Open **`http://localhost:5173`** in Chrome or Edge:
 
 ## Included Demo Storyboards
 
-1. **`storyboards/bulletproof-vest.json`** (*Cara Kerja Rompi Antipeluru* / *How a Bulletproof Vest Works*) — Showcases **Blocky Isometric (Cubic Worlds)** style with an interactive deforming 3D Kevlar aramid weave cutaway, bullet flattening, kinetic energy heatwaves, and 3D force arrows.
-2. **`storyboards/demon-core.json`** (*Insiden Demon Core 1946* / *The Demon Core Incident*) — Showcases **PS1 VHS (digisalvation Clean PS1)** style inside a 1946 Los Alamos bunker with swinging lamp, articulated scientist, slipping flathead screwdriver, slamming beryllium hemisphere, Geiger counter, and supercritical Cherenkov blue flash.
+1. **`storyboards/bulletproof-vest.json`** (*Cara Kerja Rompi Antipeluru* / *How a Bulletproof Vest Works*) — Showcases **Blocky Isometric** style with an interactive deforming 3D Kevlar aramid weave cutaway, bullet flattening, kinetic energy heatwaves, and 3D force arrows.
+2. **`storyboards/demon-core.json`** (*Insiden Demon Core 1946* / *The Demon Core Incident*) — Showcases **Retro PS1 / VHS** style inside a 1946 Los Alamos bunker with swinging lamp, articulated scientist, slipping flathead screwdriver, slamming beryllium hemisphere, Geiger counter, and supercritical Cherenkov blue flash.
 3. **`storyboards/baterai-hp-tertusuk-paku.json`** — Generated via the built-in **`compound`** procedural 3D entity synth (lithium battery pouch + piercing nail + thermal runaway chain reaction).
 
 ---
@@ -105,8 +105,8 @@ tigadimensi/
 │   ├── styles.css            # Studio dark UI theme
 │   └── engine/
 │       ├── TigadimensiEngine.js # Deterministic dual-camera & dual-style Three.js rendering engine
-│       ├── entities.js       # Procedural low-poly models, Cubic Worlds rigs & compound part builder
-│       ├── ps1Shaders.js     # PS1 vertex-snap patch, Clean PS1 bloom pass & Cubic Worlds Tilt-Shift/Bloom
+│       ├── entities.js       # Procedural low-poly models, articulated rigs & compound part builder
+│       ├── ps1Shaders.js     # PS1 vertex-snap patch, Clean PS1 bloom pass & isometric Tilt-Shift/Bloom
 │       ├── overlayRenderer.js# 9:16 kinetic word-by-word subtitles, 3D-projected callouts & VHS OSD
 │       ├── sfxEngine.js      # Procedural Web Audio SFX synth, offline mixer & WAV encoder
 │       ├── storyboardQA.js   # Zero-token QA Gate linter, token estimator & Surgical JSON Patch applier
